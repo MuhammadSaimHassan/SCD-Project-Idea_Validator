@@ -2,9 +2,13 @@
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
+from urllib.request import Request, urlopen
 
+from services.agentops.src.drift import build_drift_report
+from services.analyst.src.analyzer import load_cards
 from services.scouts.src.config import settings as scout_settings
 from services.scouts.src.connectors import HttpToolsClient, ToolsClient, run_scouts
 from services.tools.src.config import ToolsSettings
@@ -38,9 +42,26 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         help="Load existing snapshot JSONL instead of calling scouts",
     )
+    parser.add_argument(
+        "--drift-report",
+        default="eval/results/drift_report.json",
+        help="Output path for the post-ingestion drift report",
+    )
+    parser.add_argument(
+        "--reload-url",
+        default="",
+        help="Reload the KB at this base URL after writing the new snapshot",
+    )
+    parser.add_argument(
+        "--reload-token",
+        default=os.getenv("KB_RELOAD_TOKEN", ""),
+        help="Token for the KB reload endpoint (prefer the KB_RELOAD_TOKEN environment variable)",
+    )
     args = parser.parse_args(argv)
 
-    store = IngestionStore(Path(args.db), Path(args.snapshot))
+    snapshot_path = Path(args.snapshot)
+    previous_cards = load_cards(snapshot_path) if snapshot_path.exists() else []
+    store = IngestionStore(Path(args.db), snapshot_path)
     try:
         if args.from_snapshot:
             stats = store.load_snapshot(Path(args.from_snapshot))
@@ -53,6 +74,19 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         store.close()
 
+    current_cards = load_cards(snapshot_path)
+    drift_report = build_drift_report(previous_cards, current_cards)
+    drift_path = Path(args.drift_report)
+    drift_path.parent.mkdir(parents=True, exist_ok=True)
+    drift_path.write_text(json.dumps(drift_report, indent=2) + "\n", encoding="utf-8")
+
+    reload_result: dict[str, object] | None = None
+    if args.reload_url:
+        headers = {"X-Reload-Token": args.reload_token} if args.reload_token else {}
+        request = Request(f"{args.reload_url.rstrip('/')}/reload", headers=headers, method="POST")
+        with urlopen(request, timeout=30) as response:
+            reload_result = json.loads(response.read().decode("utf-8"))
+
     print(
         json.dumps(
             {
@@ -63,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
                 "counts_by_source": stats.counts_by_source,
                 "scout_errors": errors,
                 "snapshot": args.snapshot,
+                "drift_report": args.drift_report,
+                "kb_reload": reload_result,
             },
             indent=2,
         )
