@@ -4,6 +4,7 @@ from .contracts import (
     CheckClaimResult,
     CheckRequest,
     CheckResponse,
+    ClaimItem,
     FetchRequest,
     FetchResponse,
     ScoreRequest,
@@ -33,6 +34,7 @@ from .models import (
 )
 
 __all__ = [
+    "ClaimItem",
     "CheckClaimResult",
     "CheckRequest",
     "CheckResponse",
