@@ -1,0 +1,10 @@
+antisamy-markup-formatter
+credentials
+credentials-binding
+docker-workflow
+git
+junit
+pipeline-stage-view
+pipeline-model-definition
+timestamper
+workflow-aggregator
