@@ -10,6 +10,8 @@ from pathlib import Path
 
 from shared.schemas import EvidenceItem, IdeaCard, SearchRequest, SearchResponse
 
+from .vector_store import QdrantVectorStore
+
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
@@ -65,16 +67,29 @@ class IndexedChunk:
 class HybridKnowledgeBase:
     """In-memory hybrid vector + BM25 search engine loaded from IdeaCard snapshot."""
 
-    def __init__(self, cards: list[IdeaCard] | None = None) -> None:
+    def __init__(
+        self,
+        cards: list[IdeaCard] | None = None,
+        *,
+        vector_store_url: str = "",
+        vector_store: QdrantVectorStore | None = None,
+    ) -> None:
         self._cards: list[IdeaCard] = cards or []
         self._chunks: list[IndexedChunk] = []
         self._doc_freq: Counter[str] = Counter()
         self._avg_len: float = 1.0
+        self.vector_store = vector_store or (
+            QdrantVectorStore(vector_store_url) if vector_store_url else None
+        )
         if self._cards:
             self._build_index()
+        if self.vector_store is not None:
+            self.vector_store.sync(self._chunks)
 
     @classmethod
-    def from_snapshot(cls, snapshot_path: Path) -> "HybridKnowledgeBase":
+    def from_snapshot(
+        cls, snapshot_path: Path, *, vector_store_url: str = ""
+    ) -> "HybridKnowledgeBase":
         if not snapshot_path.exists():
             return cls([])
         cards: list[IdeaCard] = []
@@ -82,7 +97,7 @@ class HybridKnowledgeBase:
             for line in fh:
                 if line.strip():
                     cards.append(IdeaCard.model_validate_json(line))
-        return cls(cards)
+        return cls(cards, vector_store_url=vector_store_url)
 
     @property
     def card_count(self) -> int:
@@ -185,11 +200,20 @@ class HybridKnowledgeBase:
         q_tokens = _tokenize(req.query)
         q_vec = _dense_embed(req.query)
 
-        vec_ranked = sorted(
-            candidates,
-            key=lambda c: _cosine(q_vec, c.vector),
-            reverse=True,
-        )
+        if self.vector_store is None:
+            vec_ranked = sorted(
+                candidates,
+                key=lambda c: _cosine(q_vec, c.vector),
+                reverse=True,
+            )
+        else:
+            chunk_by_id = {chunk.evidence_id: chunk for chunk in candidates}
+            has_filters = bool(
+                req.source_filter or req.niche_filter or req.date_from or req.date_to
+            )
+            vector_limit = len(self._chunks) if has_filters else max(req.top_k * 8, 40)
+            ranked_ids = self.vector_store.search(q_vec, max(1, vector_limit))
+            vec_ranked = [chunk_by_id[eid] for eid in ranked_ids if eid in chunk_by_id]
         bm25_ranked = sorted(
             candidates,
             key=lambda c: self._bm25_score(q_tokens, c),
@@ -270,6 +294,7 @@ class HybridKnowledgeBase:
         return {
             "total_cards": len(self._cards),
             "total_chunks": len(self._chunks),
+            "vector_store": "qdrant" if self.vector_store is not None else "memory",
             "counts_by_source": dict(by_source),
             "last_fetched_by_source": last_fetched,
             "top_niches": dict(niches.most_common(15)),
