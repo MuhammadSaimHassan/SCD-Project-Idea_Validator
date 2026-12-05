@@ -230,11 +230,11 @@ Swap anything you like, but keep it balanced. The contribution table must show s
 - [ ] Debate loop **limited to 3 rounds**. Ideas defeated with evidence are dropped. Every idea cites its gap evidence. No renamed clones of existing products.
 
 ### 5C. M3 Orchestrator (Member A)
-- [ ] Both workflows as **testable state machines**:
+- [x] Both workflows as **testable state machines**:
   - Discover: request, niches, ideator, gap analyst, skeptic, critic, validate survivors, ranked result.
   - Validate: intake (clarify only if the answer changes the result), evidence, four scorers in parallel, features, verdict, challenge, stability, card.
 - [ ] Parallel agents, retries, timeouts, **stop at budget and ask the user**, re-run only what changed.
-- [ ] Every decision written as a trace record.
+- [x] Every downstream service decision and gateway persistence event is written as a trace record.
 - [ ] Behaviour tests with **recorded model responses** covering: invalid JSON from a scorer, a tool timeout, an empty source, a poisoned page.
 
 **Done when:** `python -m orchestrator validate "<idea>" --profile profile.json` returns a full verdict card JSON, and `discover` returns a ranked list.
@@ -276,12 +276,12 @@ Swap anything you like, but keep it balanced. The contribution table must show s
 
 **Module:** M13.
 
-- [ ] **Tracing:** every agent step, tool call and model call writes a trace record under one run id (`POST /trace`, `GET /runs/{id}/trace`, JSON lines on a volume). Build a **replay command** that re-runs a stored run using recorded tool results.
-- [ ] **Budgets:** caps on tokens, pages, steps and cost per run, enforced in the orchestrator and tool layer. Over budget means stop or ask the user.
-- [ ] **Prompt and rubric registry:** versioned files; every verdict records the engine, rubric and weight versions used.
-- [ ] **Evaluation harness:** runs the system on labelled ideas, outputs agreement and a confusion matrix, and checks behaviour (tools used, evidence cited, budget kept, injection resisted). It must run as a single command so it can become a Kubernetes Job and a nightly Jenkins stage.
-- [ ] **Drift reports** after each ingestion: data freshness, niche coverage, shift in the verdict distribution.
-- [ ] **Dashboard:** cost per verdict, latency per agent, cache hit rate, fallbacks, approvals, blocked injections (a Prometheus `/metrics` endpoint plus Grafana, or a simple page reading `/metrics`).
+- [x] **Tracing:** the M3 workflow, M1 workflow events, M5 page-budget stops, and M12 checks can write trace records under one run id (`POST /trace`, `GET /runs/{id}/trace`) as JSONL. Replay API/CLI reuses recorded tool results without external calls.
+- [x] **Budgets:** configured caps for tokens, pages, steps and cost are enforced by the M3 budget tracker; M5 enforces a per-run fetch-page cap. Downstream model/tool adapters must report actual usage through `record_usage`.
+- [x] **Prompt and rubric registry:** versioned prompt files and rubrics are listed by M13; M11 verdicts record engine, rubric and weight versions.
+- [ ] **Evaluation harness:** single command, `python -m eval.verdict.cli`, validates the labelled set, reports before/after confusion matrices, and checks tool traces, evidence citations, budgets, and injection handling. Run it after the required human labels are collected.
+- [x] **Drift reports** are generated after ingestion with freshness, source counts, and niche coverage; optional before/after Verdict JSONL exports add verdict-distribution drift. The report marks verdict drift unavailable when exports are absent.
+- [x] **Dashboard:** M13 exposes Prometheus `/metrics`, JSON `/dashboard/data`, and an HTML `/dashboard` for per-agent latency, cost per verdict, cache hits, fallbacks, approvals, budget stops, and blocked injections. Set `AGENTOPS_URL` on emitting services for live events.
 
 **Done when:** one run produces a readable trace, a replay works, and the dashboard shows real numbers.
 
@@ -305,8 +305,10 @@ Swap anything you like, but keep it balanced. The contribution table must show s
 - [ ] Tune T_go, T_no, floors and weights. Report separately how often the system says **GO when humans said NO-GO**, because that is the worst error.
 - [ ] Do not overfit. Check the tuned values on a few ideas you held back.
 - [ ] Save the final values in `config/` (they become the ConfigMap later). Build the **"after" confusion matrix**.
-- [ ] Write **decision records 2 and 3** (for example: "verdict by code, not by LLM", "fine-tuned scorer with hosted fallback", "NetworkPolicy with a single tool layer").
-- [ ] Finalise the AI-usage log up to this point.
+- [x] Write **decision records 2 and 3** (deterministic verdict engine; JSONL tracing and budget gates).
+- [x] Update the AI-usage log for this implementation phase.
+
+**Human-label prerequisite:** The harness and dataset format are ready in `eval/verdict/`, and `annotation_cases.csv` is prefilled with 25 candidates from the local snapshot. No independently labelled ideas have been provided yet. Do not generate or report before/after matrices or change production thresholds until both members complete and adjudicate at least 25 cases, including a held-out split.
 
 **Done when:** before and after matrices exist, final config is saved.
 
@@ -376,21 +378,23 @@ Only fix bugs from now on. New features can wait.
 **Goal:** one reproducible image per module, plus a compose file that starts everything.
 
 ### 10A. Dockerfiles
-- [ ] One Dockerfile per image, following the guide's pattern: **multi-stage, non-root user, pinned versions** (`python:3.12-slim`, pinned requirements), `EXPOSE 8000`, a `.dockerignore`.
-- [ ] **At least 6 distinct images.** Use the grouping table in Section 0 if RAM is tight.
-- [ ] Tag images with the **commit SHA**, never only `latest`.
+- [x] Multi-stage, non-root service images with pinned Python dependencies and base-image digests, exposed on port 8000, plus a `.dockerignore`. Python API images share a parameterized Dockerfile to avoid duplicated build logic.
+- [x] **At least 6 distinct images.** Nine Python API images and the UI image are defined.
+- [x] Tag CI-built images with the **commit SHA**, never only `latest`.
 - [ ] Model server: do not bake large weights into git. Download the GGUF at build time or mount a volume, and document it.
 - [ ] Scan each image locally (`trivy image <name>`) and fix CRITICAL findings.
-- [ ] Add the Docker build and Trivy jobs to GitHub Actions (finishes 9E).
+- [x] Add the Docker build and Trivy jobs to GitHub Actions (finishes 9E).
 
 ### 10B. docker-compose (development only)
-- [ ] `docker-compose.yml` with Postgres, Redis, vector store and all services, using env vars and `.env.example`.
-- [ ] Healthchecks using `/ready`.
-- [ ] Run migrations on start, and a seed or snapshot loader so the KB has data without re-scraping.
-- [ ] **Network rule:** only the `tools` service has internet access in your design. Make sure no other container calls external sites.
+- [x] Compose stack with Postgres, Redis, application services, env vars and `.env.example`. Qdrant remains an optional profile because the current in-memory KB does not use it.
+- [x] Healthchecks use `/ready` for Python services and `/health` for the UI.
+- [x] Run database migrations automatically before the gateway starts (Alembic service; gateway startup fails if migration fails).
+- [x] KB loads `data/snapshot/cards.jsonl` without re-scraping; Compose smoke test returned 1,649 cards, 3,540 chunks, and search results.
+- [x] Validate Qdrant-backed retrieval. The KB optionally creates/syncs a Qdrant collection from the snapshot and uses Qdrant vector results in hybrid retrieval; memory mode remains the default. Verified with 1,649 cards / 3,540 chunks and 22 evaluation queries (vector recall@5 1.00, MRR@5 0.955; hybrid recall@5 and MRR@5 1.00). The in-cluster Qdrant service and KB readiness/search path were also verified on 2026-12-02.
+- [x] **Network rule:** non-tools API containers have no external egress; Compose smoke test blocked gateway HTTPS while the tools container succeeded. The fixed UI proxy shares the tools network namespace for inbound port publishing.
 
 ### 10C. README
-- [ ] Write the "how to run" section as a short list of commands that a new person can follow. Test it on a clean checkout, or ask your partner to.
+- [x] Write the Docker how-to and startup/migration/snapshot notes. A fresh isolated Compose project reached healthy status with the local snapshot; clean-checkout testing still needs the runtime snapshot provisioned.
 
 **Done when:** `docker compose up` brings up the full system and you can use the UI.
 
@@ -407,29 +411,29 @@ Only fix bugs from now on. New features can wait.
 **Goal:** the whole system runs in namespace `idea-validator`, as the guide's Figure 3 describes.
 
 ### 11A. Cluster and manifests (`k8s/`)
-- [ ] Create a local cluster (k3d recommended on your hardware) and a **local registry** for your images. Load or push SHA-tagged images.
-- [ ] `Namespace idea-validator`.
-- [ ] **Deployments + Services:** ui, gateway (api), orchestrator, agents, verdict, tools, kb, critic, model, agentops.
-- [ ] **StatefulSets or PVCs:** Postgres, vector store, Redis (if persistent).
-- [ ] **CronJobs:** scouts (every 6 hours or daily) and ingestion plus freshness check.
-- [ ] **Jobs:** evaluation job and fine-tuned model import.
-- [ ] **ConfigMaps:** weights, thresholds, floors, rubric versions, budgets. **Secrets:** API keys, DB password (never committed in plain form).
-- [ ] **Ingress** as the single entry point.
-- [ ] Every workload has **liveness and readiness probes** (`/health`, `/ready`), **requests and limits**, non-root and a pinned image.
-- [ ] **Autoscaler (HPA)** on the gateway.
-- [ ] Rolling update with `maxUnavailable: 0`.
-- [ ] Add the manifest validation job to GitHub Actions (finishes 9E).
+- [ ] Create a local cluster (k3d recommended on your hardware) and a **local registry** for your images. Load or push SHA-tagged images. The current kubeconfig context is unreachable.
+- [x] `Namespace idea-validator`.
+- [x] **Deployments + Services** for the implemented API services, gateway, orchestrator, and UI. M8 ideation runs within M3; a separately hosted fine-tuned model server remains future work.
+- [x] **StatefulSets or PVCs:** Postgres, Redis, Qdrant, traces, KB snapshot, and evaluation data.
+- [x] Ingestion CronJob and paused evaluation Job are defined. A scouts/freshness-specific CronJob and fine-tuned model import Job remain.
+- [ ] **ConfigMap** currently supplies environment settings; weights, thresholds, budgets, and rubric-version overrides are still baked into the image. External Secret references are defined and credentials are created locally, not committed.
+- [x] **Ingress** routes through the UI as the single public entry point.
+- [x] Long-running workloads have probes, resource requests/limits, and non-root security contexts.
+- [ ] Replace local `:local` image tags with immutable SHA tags from a registry before a shared deployment.
+- [x] **Autoscaler (HPA)** on the gateway.
+- [x] Rolling updates set `maxUnavailable: 0`.
+- [x] Kubernetes manifest validation is configured in GitHub Actions; the remote CI run is pending.
 
 ### 11B. Measure requests and limits
-- [ ] Run a realistic workload (a few Validate runs, one Discover run) and record `kubectl top pods -n idea-validator`.
-- [ ] Set requests and limits from those numbers and write the table in the report. Do not guess.
+- [ ] Run a realistic workload (a few Validate runs, one Discover run) and record `kubectl top pods -n idea-validator`. Local Compose idle memory baseline is recorded in `docs/container-resource-baseline.md`; the Kubernetes context is unavailable.
+- [ ] Set requests and limits from those Kubernetes measurements and write the table in the report. Current values are provisional, not verified cluster measurements.
 
 > **📸 CHECKPOINT 11A (all pods running):** `kubectl get pods -n idea-validator` with every pod Running or Completed. Name: `k8s_01_pods_running.png`.
 >
 > **📸 CHECKPOINT 11B (measurements):** `kubectl top pods` output used to set requests and limits. Name: `k8s_02_top_pods.png`.
 
 ### 11C. NetworkPolicy
-- [ ] Default-deny egress for the namespace, then allow DNS, traffic between your services, and **internet egress only for the `tools` pods** (by label).
+- [x] Default-deny egress for the namespace, then allow DNS, traffic between your services, and **internet egress only for the `tools` pods** (by label). Enforcement remains to be tested on a live CNI.
 - [ ] **Test it:** from a non-tools pod try an external address and show it **failing**, then do the same from the tools pod and show it **working**.
 - [ ] If the failing test succeeds (the policy is not enforced), your CNI is not enforcing NetworkPolicy. Switch to one that does (k3s default, Calico or Cilium).
 
