@@ -2,6 +2,7 @@
 
 import json
 import logging
+import uuid
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -17,6 +18,20 @@ class ToolsClient(Protocol):
 
     def fetch(self, req: FetchRequest) -> FetchResponse:
         ...
+
+
+class _RunScopedToolsClient:
+    """Attach one stable run ID to every fetch made during a scout run."""
+
+    def __init__(self, client: ToolsClient, run_id: str) -> None:
+        self._client = client
+        self._run_id = run_id
+
+    def fetch(self, req: FetchRequest) -> FetchResponse:
+        scoped_request = req
+        if not req.run_id:
+            scoped_request = req.model_copy(update={"run_id": self._run_id})
+        return self._client.fetch(scoped_request)
 
 
 class HttpToolsClient:
@@ -274,17 +289,22 @@ def run_scouts(
     sources: list[str],
     tools: ToolsClient,
     per_source_limit: int = 550,
+    run_id: str | None = None,
 ) -> tuple[list[RawScoutItem], dict[str, str]]:
     """Run scouts with per-source failure isolation."""
     collected: list[RawScoutItem] = []
     errors: dict[str, str] = {}
+    run_scoped_tools = _RunScopedToolsClient(
+        tools,
+        run_id or f"scout_{uuid.uuid4().hex[:10]}",
+    )
     for source in sources:
         fn = SCOUT_REGISTRY.get(source)
         if fn is None:
             errors[source] = f"Unknown scout source: {source}"
             continue
         try:
-            batch = fn(tools, limit=per_source_limit)
+            batch = fn(run_scoped_tools, limit=per_source_limit)
             collected.extend(batch)
             logger.info("scout=%s fetched=%d", source, len(batch))
         except Exception as exc:  # noqa: BLE001

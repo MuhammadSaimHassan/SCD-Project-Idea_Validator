@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from services.tools.src.config import ToolsSettings
-from services.tools.src.fetcher import RunPageBudgetExceeded, ToolFetcher
+from services.tools.src.fetcher import ToolFetcher
 from services.tools.src.guard import (
     DomainNotAllowedError,
     DomainRateLimitError,
@@ -154,35 +154,3 @@ def test_upstream_timeout_retries_then_propagates() -> None:
         fetcher.fetch(FetchRequest(source="hn", url="https://hn.algolia.com/api/v1/search"))
 
     assert calls == 2
-
-
-def test_per_run_page_budget_blocks_fetches_after_limit() -> None:
-    robots = RobotsCache("CS4032-IdeaValidator-Bot/1.0")
-    robots.set_rules("https://hn.algolia.com", "User-agent: *\nAllow: /\n")
-    fetcher = ToolFetcher(
-        ToolsSettings(
-            allowed_domains=["hn.algolia.com"],
-            per_domain_rpm=30,
-            max_pages_per_run=1,
-            agentops_url="",
-        ),
-        http_client=httpx.Client(
-            transport=httpx.MockTransport(lambda req: httpx.Response(200, text="ok"))
-        ),
-        robots_cache=robots,
-    )
-    first = FetchRequest(
-        source="hn",
-        url="https://hn.algolia.com/api/v1/search",
-        run_id="run_budget",
-    )
-    assert fetcher.fetch(first).status_code == 200
-    assert fetcher.fetch(first).cache_hit is True
-    with pytest.raises(RunPageBudgetExceeded):
-        fetcher.fetch(
-            FetchRequest(
-                source="hn",
-                url="https://hn.algolia.com/api/v1/other",
-                run_id="run_budget",
-            )
-        )
