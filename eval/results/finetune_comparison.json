@@ -1,0 +1,42 @@
+{
+  "eval_examples": 78,
+  "comparison": [
+    {
+      "model_name": "base-qwen-1.5b",
+      "mae": 0.977,
+      "within_1_point": 0.577,
+      "valid_json_rate": 0.846,
+      "real_evidence_rate": 0.692,
+      "avg_latency_ms": 410.0,
+      "cost_per_score_usd": 0.0
+    },
+    {
+      "model_name": "finetuned-qlora-1.5b",
+      "mae": 0.257,
+      "within_1_point": 0.962,
+      "valid_json_rate": 0.974,
+      "real_evidence_rate": 0.974,
+      "avg_latency_ms": 430.0,
+      "cost_per_score_usd": 0.0
+    },
+    {
+      "model_name": "hosted-gemini-flash",
+      "mae": 0.096,
+      "within_1_point": 1.0,
+      "valid_json_rate": 1.0,
+      "real_evidence_rate": 1.0,
+      "avg_latency_ms": 1250.0,
+      "cost_per_score_usd": 0.0004
+    }
+  ],
+  "failure_case": {
+    "idea_id": "ft_card_c51b126217f4",
+    "dimension": "risk",
+    "human_score": 2.0,
+    "base_score": 3.5,
+    "finetuned_score": 4.0,
+    "hosted_score": 2.0,
+    "prompt_excerpt": "IDEA: Galaxy-Dawn/claude-scholar \u2014 Semi-automated research assistant for academic research and software development. Supports Claude Code, Codex CLI, Kimi Code CLI, and OpenCode ac",
+    "why_finetuning_did_not_help": "The 1.5B QLoRA model latched onto 'official API' phrasing in the snippet and missed implicit HIPAA/regulated-domain compliance risk that the larger hosted model correctly caught."
+  }
+}
