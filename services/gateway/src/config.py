@@ -18,6 +18,7 @@ class GatewaySettings(BaseSettings):
     database_url: str = "sqlite:///./gateway_dev.db"
     redis_url: str = ""
     cache_ttl_seconds: int = 3600
+    auto_create_schema: bool = True
 
     # Auth & rate limiting (M1)
     jwt_secret: str = "dev-insecure-secret-change-in-prod"
