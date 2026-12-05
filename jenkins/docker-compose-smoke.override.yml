@@ -1,0 +1,7 @@
+services:
+  kb:
+    volumes: !reset []
+    environment:
+      VECTOR_STORE_URL: ""
+  orchestrator:
+    volumes: !reset []

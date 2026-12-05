@@ -1,0 +1,287 @@
+name: idea-validator
+
+x-python-build: &python-build
+  context: .
+  dockerfile: docker/python-service.Dockerfile
+  network: host
+  args:
+    SNAPSHOT_FIXTURE: ${SNAPSHOT_FIXTURE:-none}
+
+x-service-defaults: &service-defaults
+  init: true
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  networks:
+    - app
+
+x-common-environment: &common-environment
+  CONFIG_DIR: /app/config
+  RUBRICS_DIR: /app/rubrics
+  AGENTOPS_URL: http://agentops:8000
+  AGENTOPS_TRACE_DIR: /app/data/traces
+  ENVIRONMENT: development
+  LOG_LEVEL: INFO
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-idea_validator}
+      POSTGRES_USER: ${POSTGRES_USER:-idea_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - app
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4.1-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    networks:
+      - app
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    profiles:
+      - vector-store
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - app
+    restart: unless-stopped
+
+  agentops:
+    <<: *service-defaults
+    image: idea-validator/agentops:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.agentops.src.main
+    environment:
+      <<: *common-environment
+      AGENTOPS_TRACE_DIR: /app/data/traces
+    volumes:
+      - agentops-traces:/app/data/traces
+
+  verdict:
+    <<: *service-defaults
+    image: idea-validator/verdict:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.verdict.src.main
+    environment:
+      <<: *common-environment
+
+  scorer:
+    <<: *service-defaults
+    image: idea-validator/scorer:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.scorer.src.main
+    environment:
+      <<: *common-environment
+      MODEL_BACKEND_URL: ${MODEL_BACKEND_URL:-}
+      PRIMARY_MODEL_NAME: ${PRIMARY_MODEL_NAME:-scorer-lora@v1}
+      HOSTED_LLM_PROVIDER: ${HOSTED_LLM_PROVIDER:-gemini}
+      HOSTED_LLM_API_KEY: ${HOSTED_LLM_API_KEY:-}
+      XAI_API_KEY: ${XAI_API_KEY:-}
+      HOSTED_LLM_MODEL: ${HOSTED_LLM_MODEL:-gemini-3.5-flash}
+      XAI_MODEL: ${XAI_MODEL:-grok-4.7}
+      HOSTED_LLM_AS_PRIMARY: ${HOSTED_LLM_AS_PRIMARY:-false}
+      HOSTED_LLM_MIN_INTERVAL_SECONDS: ${HOSTED_LLM_MIN_INTERVAL_SECONDS:-0}
+      HOSTED_LLM_INPUT_COST_PER_MILLION: ${HOSTED_LLM_INPUT_COST_PER_MILLION:-0.75}
+      HOSTED_LLM_OUTPUT_COST_PER_MILLION: ${HOSTED_LLM_OUTPUT_COST_PER_MILLION:-4.5}
+      XAI_INPUT_COST_PER_MILLION: ${XAI_INPUT_COST_PER_MILLION:-2.0}
+      XAI_OUTPUT_COST_PER_MILLION: ${XAI_OUTPUT_COST_PER_MILLION:-6.0}
+
+  validators:
+    <<: *service-defaults
+    image: idea-validator/validators:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.validators.src.main
+    environment:
+      <<: *common-environment
+      SCORER_URL: http://scorer:8000
+
+  critic:
+    <<: *service-defaults
+    image: idea-validator/critic:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.critic.src.main
+    environment:
+      <<: *common-environment
+
+  tools:
+    <<: *service-defaults
+    image: idea-validator/tools:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.tools.src.main
+    environment:
+      <<: *common-environment
+      MAX_PAGES_PER_RUN: ${MAX_PAGES_PER_RUN:-25}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
+      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
+      PRODUCTHUNT_TOKEN: ${PRODUCTHUNT_TOKEN:-}
+    ports:
+      - "${UI_HOST_PORT:-3000}:8080"
+    networks:
+      - app
+      - tools-egress
+
+  kb:
+    <<: *service-defaults
+    image: idea-validator/kb:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.kb.src.main
+        SNAPSHOT_FIXTURE: ${SNAPSHOT_FIXTURE:-none}
+    environment:
+      <<: *common-environment
+      SNAPSHOT_PATH: /app/data/snapshot/cards.jsonl
+      REQUIRE_SNAPSHOT: "true"
+      VECTOR_STORE_URL: ${VECTOR_STORE_URL:-}
+    volumes:
+      - ./data:/app/data:ro
+
+  analyst:
+    <<: *service-defaults
+    image: idea-validator/analyst:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.analyst.src.main
+    environment:
+      <<: *common-environment
+
+  orchestrator:
+    <<: *service-defaults
+    image: idea-validator/orchestrator:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.orchestrator.src.main
+    environment:
+      <<: *common-environment
+      SNAPSHOT_PATH: /app/data/snapshot/cards.jsonl
+      KB_URL: http://kb:8000
+      ANALYST_URL: http://analyst:8000
+      VALIDATORS_URL: http://validators:8000
+      VERDICT_URL: http://verdict:8000
+      CRITIC_URL: http://critic:8000
+    volumes:
+      - ./data:/app/data:ro
+      - agentops-traces:/app/data/traces
+    depends_on:
+      kb:
+        condition: service_healthy
+      analyst:
+        condition: service_healthy
+      validators:
+        condition: service_healthy
+      verdict:
+        condition: service_healthy
+      critic:
+        condition: service_healthy
+      agentops:
+        condition: service_healthy
+
+  gateway:
+    <<: *service-defaults
+    image: idea-validator/gateway:${IMAGE_TAG:-local}
+    ports:
+      - "${GATEWAY_HOST_PORT:-8000}:8000"
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.gateway.src.main
+    environment:
+      <<: *common-environment
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea_user}:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/${POSTGRES_DB:-idea_validator}
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-before-deploy}
+      AUTO_CREATE_SCHEMA: "false"
+      VERDICT_URL: http://verdict:8000
+      CRITIC_URL: http://critic:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
+      agentops:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+  db-migrate:
+    <<: *service-defaults
+    image: idea-validator/gateway:${IMAGE_TAG:-local}
+    build:
+      <<: *python-build
+      args:
+        APP_MODULE: services.gateway.src.main
+    working_dir: /app/services/gateway
+    entrypoint: ["alembic"]
+    command: ["upgrade", "head"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-idea_user}:${POSTGRES_PASSWORD:-local-dev-only}@postgres:5432/${POSTGRES_DB:-idea_validator}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ui:
+    image: idea-validator/ui:${IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: services/ui/Dockerfile
+      network: host
+      args:
+        VITE_API_BASE_URL: /api
+    depends_on:
+      gateway:
+        condition: service_healthy
+      tools:
+        condition: service_started
+    network_mode: "service:tools"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  agentops-traces:
+
+networks:
+  app:
+    internal: true
+  tools-egress:
+    driver: bridge

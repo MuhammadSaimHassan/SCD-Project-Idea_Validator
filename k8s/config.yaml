@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: idea-validator-config
+data:
+  CONFIG_DIR: /app/config
+  RUBRICS_DIR: /app/rubrics
+  ENVIRONMENT: development
+  LOG_LEVEL: INFO
+  POSTGRES_DB: idea_validator
+  POSTGRES_USER: idea_user
+  REDIS_URL: redis://redis:6379/0
+  AGENTOPS_URL: http://agentops:8000
+  AGENTOPS_TRACE_DIR: /app/data/traces
+  GATEWAY_URL: http://gateway:8000
+  ORCHESTRATOR_URL: http://orchestrator:8000
+  TOOLS_URL: http://tools:8000
+  KB_URL: http://kb:8000
+  ANALYST_URL: http://analyst:8000
+  VALIDATORS_URL: http://validators:8000
+  SCORER_URL: http://scorer:8000
+  PRIMARY_MODEL_NAME: scorer-lora@v1
+  HOSTED_LLM_MODEL: gemini-3.5-flash
+  HOSTED_LLM_INPUT_COST_PER_MILLION: "0.75"
+  HOSTED_LLM_OUTPUT_COST_PER_MILLION: "4.5"
+  MODEL_BACKEND_URL: ""
+  VERDICT_URL: http://verdict:8000
+  CRITIC_URL: http://critic:8000
+  SNAPSHOT_PATH: /app/data/snapshot/cards.jsonl
+  REQUIRE_SNAPSHOT: "true"
+  VECTOR_STORE_URL: ""
+  AUTO_CREATE_SCHEMA: "false"
+  MAX_PAGES_PER_RUN: "25"
