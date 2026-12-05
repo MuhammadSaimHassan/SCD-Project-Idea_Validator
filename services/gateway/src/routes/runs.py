@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterator
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import StreamingResponse
 
@@ -31,6 +32,16 @@ def start_discover(
         run = svc.start_discover(user_id, payload)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except httpx.HTTPStatusError as exc:
+        response_status = exc.response.status_code if 400 <= exc.response.status_code < 500 else 502
+        raise HTTPException(
+            status_code=response_status,
+            detail="The Discover orchestrator rejected or could not complete this run.",
+        ) from exc
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502, detail="The Discover orchestrator is unavailable."
+        ) from exc
     return RunAcceptedResponse(run_id=run.run_id, status=run.status, workflow=run.workflow)
 
 
@@ -44,6 +55,16 @@ def start_validate(
         run = svc.start_validate(user_id, payload)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except httpx.HTTPStatusError as exc:
+        response_status = exc.response.status_code if 400 <= exc.response.status_code < 500 else 502
+        raise HTTPException(
+            status_code=response_status,
+            detail="The Validate orchestrator rejected or could not complete this run.",
+        ) from exc
+    except httpx.RequestError as exc:
+        raise HTTPException(
+            status_code=502, detail="The Validate orchestrator is unavailable."
+        ) from exc
     return RunAcceptedResponse(run_id=run.run_id, status=run.status, workflow=run.workflow)
 
 
@@ -92,6 +113,10 @@ def answer_run(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=502, detail="The orchestrator could not resume this run."
+        ) from exc
 
 
 @router.post("/runs/{run_id}/approve", response_model=RunStatusResponse)
@@ -107,3 +132,7 @@ def approve_run(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(
+            status_code=502, detail="The orchestrator could not resume this run."
+        ) from exc
