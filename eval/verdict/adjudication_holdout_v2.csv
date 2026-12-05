@@ -1,0 +1,11 @@
+case_id,member_a_verdict,member_b_verdict,adjudicated_verdict,adjudicator,adjudication_reason
+case-026,PIVOT,PIVOT,PIVOT,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Feasible only as a scoped Python port; the differentiation is unclear.
+case-027,NO-GO,NO-GO,NO-GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Scope and competition rule it out.
+case-028,NO-GO,PIVOT,NO-GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),"As described the scope is multi-product; it would need to become a different, much smaller idea."
+case-029,GO,PIVOT,GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),"Scope can be held to notes plus retrieval chat inside the budget, and the learning value is high."
+case-030,NO-GO,INSUFFICIENT_EVIDENCE,INSUFFICIENT_EVIDENCE,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),"The evidence is a title with nothing on approach, demand or scope, so there is nothing to judge."
+case-031,NO-GO,NO-GO,NO-GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Skills and compute make it infeasible.
+case-032,NO-GO,INSUFFICIENT_EVIDENCE,NO-GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Systems-level scope outside the listed skills.
+case-033,NO-GO,NO-GO,NO-GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Legal-risk blocker.
+case-034,PIVOT,NO-GO,PIVOT,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Build a small niche job board; the full marketplace is out of scope.
+case-035,NO-GO,INSUFFICIENT_EVIDENCE,NO-GO,Saim Hassan (24i-3159) and Muhammad Hassan (24i-3161),Infrastructure scope beyond the budget and skills.

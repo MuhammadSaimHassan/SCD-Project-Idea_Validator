@@ -1,0 +1,11 @@
+case_id,reviewer_name,verdict,reason
+case-026,Muhammad Hassan (24i-3161),PIVOT,"One-line evidence with a strong stated benefit, but token-saving proxies are a crowded niche."
+case-027,Muhammad Hassan (24i-3161),NO-GO,"Agent infrastructure is a crowded, well-funded space with no stated gap."
+case-028,Muhammad Hassan (24i-3161),PIVOT,Spec-driven development is a real need if reduced to one CLI.
+case-029,Muhammad Hassan (24i-3161),PIVOT,Notes apps and AI-over-files tools are crowded.
+case-030,Muhammad Hassan (24i-3161),INSUFFICIENT_EVIDENCE,Only a title is supplied; no detail on method or hardware.
+case-031,Muhammad Hassan (24i-3161),NO-GO,Needs model engineering skills and compute beyond a laptop.
+case-032,Muhammad Hassan (24i-3161),INSUFFICIENT_EVIDENCE,"Title only, no evidence on demand."
+case-033,Muhammad Hassan (24i-3161),NO-GO,"Regulated legal domain; the product is a service, not software."
+case-034,Muhammad Hassan (24i-3161),NO-GO,Two-sided marketplace needs supply and demand that a student team can't bootstrap.
+case-035,Muhammad Hassan (24i-3161),INSUFFICIENT_EVIDENCE,One-line description with no evidence.
