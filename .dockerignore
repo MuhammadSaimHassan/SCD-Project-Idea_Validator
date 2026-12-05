@@ -11,6 +11,11 @@ __pycache__
 .venv
 venv
 node_modules
+**/node_modules
+**/__pycache__
+**/tests
+dist
+coverage
 data
 models
 *.gguf
