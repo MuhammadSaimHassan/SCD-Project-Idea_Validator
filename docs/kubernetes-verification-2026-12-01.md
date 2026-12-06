@@ -76,6 +76,41 @@ the final gateway status settled at 1/1 Ready on revision 7.
 
 ## Remaining cluster state
 
-The `verdict-evaluation` Job remains suspended pending human-labelled data.
-Its `evaluation-data` PVC is `Pending` with `WaitForFirstConsumer`; this did
-not affect the application Deployments or health checks.
+At the time of this verification, the `verdict-evaluation` Job was suspended
+pending human-labelled data. The labelled verdict dataset is now present at
+`eval/verdict/labeled_ideas.jsonl`, and its overlap check against both the
+restored fine-tuning training file and the checked evaluation file passed on
+2026-12-06. The cluster was not available for a fresh Job run at that check.
+
+## Workspace recheck (2026-12-06)
+
+The Kubernetes API configured in the local kubeconfig did not respond, so this
+recheck does not claim the earlier pods, PVCs, Qdrant collection, or evaluation
+Job are currently running. The previous runtime observations above remain a
+dated record of the 2026-12-01/02 cluster session.
+
+The checked-in snapshot was restored from `data/kb/knowledge.db` using the
+project's `IngestionStore.export_snapshot` method. The resulting
+`data/snapshot/cards.jsonl` was schema-validated and contains 1,649 cards:
+GitHub 550, Hacker News 549, and YC 550. It has 3,540 chunks. All evidence
+card IDs cited in `jobs/finetune/data/train.jsonl`,
+`jobs/finetune/data/eval_checked.jsonl`, and
+`eval/verdict/labeled_ideas.jsonl` were present in the database before export.
+
+The full snapshot was evaluated on all 22 hand-written retrieval queries. The
+measured results are in `eval/results/retrieval_full_snapshot.json`: vector
+Recall@5/MRR@5 1.0000/0.9545, keyword 1.0000/1.0000, and hybrid 1.0000/1.0000.
+This restores the data artifact and makes the retrieval result reproducible
+from the checkout, but it does not verify a currently running Kubernetes
+deployment.
+
+Repeatability was checked on a temporary copy of the SQLite store by loading
+the restored snapshot through `jobs.ingestion.src.run --from-snapshot`. The
+second run added 0 cards, dropped 1,649 duplicates, and retained 1,649 cards
+with the same source counts. The record is in
+`eval/results/ingestion_repeatability.json`.
+
+The evaluation Job, PVC placement, dataset integrity, and generated result were
+subsequently rechecked on 2026-12-06. See
+[`kubernetes-verification-2026-12-06.md`](kubernetes-verification-2026-12-06.md)
+for the fresh runtime record.

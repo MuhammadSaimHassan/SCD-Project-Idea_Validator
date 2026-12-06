@@ -23,6 +23,18 @@ jobs:
       - name: Run unit tests
         run: pytest
 
+  retrieval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dev dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run 22-query retrieval quality gate
+        run: pytest eval/retrieval -q
+
   ui-tests:
     runs-on: ubuntu-latest
     defaults:
@@ -44,14 +56,151 @@ jobs:
       - name: Build UI bundle
         run: npm run build
 
-  retrieval-gate:
+  docker-service-images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: agentops
+            module: services.agentops.src.main
+          - name: verdict
+            module: services.verdict.src.main
+          - name: scorer
+            module: services.scorer.src.main
+          - name: validators
+            module: services.validators.src.main
+          - name: critic
+            module: services.critic.src.main
+          - name: tools
+            module: services.tools.src.main
+          - name: kb
+            module: services.kb.src.main
+          - name: analyst
+            module: services.analyst.src.main
+          - name: gateway
+            module: services.gateway.src.main
+          - name: orchestrator
+            module: services.orchestrator.src.main
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build service image
+        run: |
+          docker build \
+            --file docker/python-service.Dockerfile \
+            --build-arg APP_MODULE=${{ matrix.module }} \
+            --tag idea-validator/${{ matrix.name }}:${{ github.sha }} \
+            .
+      - name: Scan service image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
+        with:
+          image-ref: idea-validator/${{ matrix.name }}:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  docker-compose-config:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Validate Compose configuration
+        run: docker compose config -q
+
+  docker-ui-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build UI image
+        run: |
+          docker build \
+            --file services/ui/Dockerfile \
+            --build-arg VITE_API_BASE_URL=/api \
+            --tag idea-validator/ui:${{ github.sha }} \
+            .
+      - name: Scan UI image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
         with:
-          python-version: "3.11"
-      - name: Install dev dependencies
-        run: pip install -r requirements-dev.txt
-      - name: Run 22-query retrieval quality gate
-        run: pytest eval/retrieval -q
+          image-ref: idea-validator/ui:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  docker-runtime-images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: postgres
+            image: postgres:16.16-alpine3.24
+            trivyignores: .trivyignore.yaml
+          - name: redis
+            image: redis:7.4.12-alpine
+          - name: qdrant
+            image: qdrant/qdrant:v1.20.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan runtime image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
+        with:
+          image-ref: ${{ matrix.image }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          trivyignores: ${{ matrix.trivyignores }}
+          exit-code: "1"
+
+  docker-compose-smoke:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: idea-validator-ci
+      IMAGE_TAG: ${{ github.sha }}
+      POSTGRES_PASSWORD: compose-smoke-test-password
+      JWT_SECRET: compose-smoke-test-jwt-secret
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seed small retrieval snapshot fixture
+        run: |
+          mkdir -p data/snapshot
+          cp eval/retrieval/eval_cards.jsonl data/snapshot/cards.jsonl
+      - name: Build and start clean Compose stack
+        run: |
+          docker compose build
+          docker compose up -d --wait --wait-timeout 240
+          docker compose ps
+      - name: Verify gateway, UI proxy, schema migration, KB, and egress isolation
+        run: |
+          docker compose exec -T gateway python -c "import json; from urllib.request import urlopen; result=json.load(urlopen('http://127.0.0.1:8000/ready')); assert result['status'] == 'ready', result; print(result)"
+          curl --fail http://localhost:3000/health
+          curl --fail http://localhost:3000/api/ready
+          docker compose exec -T gateway python -c "from sqlalchemy import inspect; from services.gateway.src.db.session import build_engine; from services.gateway.src.config import GatewaySettings; tables=set(inspect(build_engine(GatewaySettings().database_url)).get_table_names()); assert {'users','profiles','runs','alembic_version'} <= tables, tables"
+          docker compose exec -T kb python -c "import json; from urllib.request import urlopen; result=json.load(urlopen('http://127.0.0.1:8000/ready')); assert result['cards_indexed'] > 0, result; print(result)"
+          docker compose exec -T kb python -c "import json; from urllib.request import Request,urlopen; data=json.dumps({'query':'agent tools coding assistants','top_k':5}).encode(); request=Request('http://127.0.0.1:8000/search',data=data,headers={'Content-Type':'application/json'},method='POST'); result=json.load(urlopen(request,timeout=15)); assert result['items'] and all(item['url'].startswith('http') for item in result['items']),result"
+          if docker compose exec -T gateway python -c "import urllib.request; urllib.request.urlopen('https://example.com', timeout=5)" >/dev/null 2>&1; then
+            echo "Gateway unexpectedly has internet egress"
+            exit 1
+          fi
+          docker compose exec -T tools python -c "import urllib.request; response=urllib.request.urlopen('https://example.com', timeout=10); assert response.status == 200"
+          test "$(docker network inspect idea-validator-ci_app --format '{{.Internal}}')" = "true"
+          docker inspect "$(docker compose ps -q gateway)" --format '{{json .NetworkSettings.Networks}}' | jq -e 'keys == ["idea-validator-ci_app"]' >/dev/null
+          docker inspect "$(docker compose ps -q tools)" --format '{{json .NetworkSettings.Networks}}' | jq -e 'keys | length == 2' >/dev/null
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down
+
+  kubernetes-manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render Kustomize resources
+        run: |
+          kubectl kustomize k8s > "$RUNNER_TEMP/idea-validator-k8s.yaml"
+          for manifest in k8s/snapshot-loader.yaml k8s/evaluation-loader.yaml k8s/qdrant.yaml; do
+            printf '\n---\n' >> "$RUNNER_TEMP/idea-validator-k8s.yaml"
+            cat "$manifest" >> "$RUNNER_TEMP/idea-validator-k8s.yaml"
+          done
+      - name: Validate Kubernetes resource schemas
+        run: |
+          docker run --rm \
+            -v "$RUNNER_TEMP/idea-validator-k8s.yaml:/tmp/manifests.yaml:ro" \
+            ghcr.io/yannh/kubeconform:v0.6.7 \
+            -strict -summary /tmp/manifests.yaml
