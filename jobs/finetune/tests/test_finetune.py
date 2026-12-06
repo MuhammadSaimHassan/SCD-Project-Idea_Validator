@@ -1,46 +1,79 @@
-"""Tests for M10t dataset splitting (>=300 examples, >=60 checked, split by idea)."""
+"""Tests for human-label integrity and measured benchmark metric calculation."""
 
 import json
 from pathlib import Path
 
-from jobs.finetune.src.build_dataset import build_dataset
-from jobs.finetune.src.evaluate_models import run_benchmark
+import pytest
+from jobs.finetune.src.annotations import create_review_queue, validate_reviewed_labels
+from jobs.finetune.src.evaluate_models import _run_model
+
+from shared.schemas import ScoreRequest
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_build_dataset_splits_by_idea_and_meets_minimums(tmp_path: Path) -> None:
-    cards_path = ROOT / "data" / "snapshot" / "cards.jsonl"
-    if not cards_path.exists():
-        pytest_cards = ROOT / "eval" / "retrieval" / "eval_cards.jsonl"
-        cards_path = pytest_cards
+class StaticScorer:
+    last_cost_usd = 0.0
 
-    summary = build_dataset(cards_path, tmp_path, num_ideas=65, eval_ratio=0.2)
-    assert summary["total_examples"] >= 300
-    assert summary["eval_checked_examples"] >= 60
+    def generate_score_json(self, request: ScoreRequest) -> str:
+        return json.dumps(
+            {
+                "score": 3.0,
+                "confidence": 0.8,
+                "evidence_ids": [request.evidence[0].evidence_id],
+                "reason": "Measured benchmark fixture.",
+            }
+        )
 
-    train_rows = [
-        json.loads(line)
-        for line in (tmp_path / "train.jsonl").read_text(encoding="utf-8").splitlines()
-    ]
-    eval_rows = [
-        json.loads(line)
-        for line in (tmp_path / "eval_checked.jsonl").read_text(encoding="utf-8").splitlines()
-    ]
 
-    train_ideas = {r["idea_id"] for r in train_rows}
-    eval_ideas = {r["idea_id"] for r in eval_rows}
-    assert train_ideas.isdisjoint(eval_ideas)
-    assert all(r["checked_by_human"] is True for r in eval_rows)
+def test_review_queue_is_blank_and_only_checked_rows_validate(tmp_path: Path) -> None:
+    cards = ROOT / "eval" / "retrieval" / "eval_cards.jsonl"
+    queue_path = tmp_path / "annotation_queue.jsonl"
+    count = create_review_queue(cards, queue_path, idea_count=10)
+    assert count == 60
+    queue = [json.loads(line) for line in queue_path.read_text(encoding="utf-8").splitlines()]
+    assert all(row["checked_by_human"] is False and row["gold"] is None for row in queue)
+    with pytest.raises(ValueError, match="human-reviewed"):
+        validate_reviewed_labels(queue_path)
 
-    # Check exact chat messages format
-    sample = eval_rows[0]
-    assert [m["role"] for m in sample["messages"]] == ["system", "user", "assistant"]
-    parsed_out = json.loads(sample["messages"][2]["content"])
-    assert "score" in parsed_out and "evidence_ids" in parsed_out
+    for row in queue:
+        row["gold"] = {
+            "score": 3.0,
+            "confidence": 0.7,
+            "evidence_ids": [row["score_request"]["evidence"][0]["evidence_id"]],
+            "reason": "Reviewed against the supplied evidence and rubric.",
+        }
+        row["checked_by_human"] = True
+        row["reviewed_by"] = "test annotator"
+        row["reviewed_at"] = "2026-12-01T12:00:00Z"
+    reviewed_path = tmp_path / "eval_checked.jsonl"
+    reviewed_path.write_text("".join(json.dumps(row) + "\n" for row in queue), encoding="utf-8")
+    assert len(validate_reviewed_labels(reviewed_path)) == 60
 
-    report = run_benchmark(
-        tmp_path / "eval_checked.jsonl", tmp_path / "comparison.json"
-    )
-    assert len(report["comparison"]) == 3
-    assert report["failure_case"] is not None
+
+def test_benchmark_metrics_use_backend_predictions() -> None:
+    row = {
+        "label_id": "idea-a:demand_pain",
+        "score_request": {
+            "dimension": "demand_pain",
+            "rubric_version": "demand_pain@v1",
+            "rubric_text": "0 to 5",
+            "idea_text": "Test",
+            "evidence": [
+                {
+                    "evidence_id": "card-a#c0",
+                    "card_id": "card-a",
+                    "quote": "Evidence",
+                    "source": "github",
+                    "url": "https://example.com/card-a",
+                    "retrieved_at": "2026-12-01T00:00:00Z",
+                }
+            ],
+            "features": {},
+        },
+        "gold": {"score": 3.0, "evidence_ids": ["card-a#c0"]},
+    }
+    metrics = _run_model([row], StaticScorer(), "fixture")
+    assert metrics["mae_valid"] == 0.0
+    assert metrics["valid_json_rate"] == 1.0
+    assert metrics["real_evidence_rate"] == 1.0

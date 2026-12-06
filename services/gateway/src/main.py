@@ -27,7 +27,8 @@ def create_app(custom_settings: GatewaySettings | None = None) -> FastAPI:
     app = FastAPI(title="M1 API Gateway", version="0.2.0")
 
     engine = build_engine(cfg.database_url)
-    init_schema(engine)
+    if cfg.auto_create_schema:
+        init_schema(engine)
 
     app.state.settings = cfg
     app.state.engine = engine

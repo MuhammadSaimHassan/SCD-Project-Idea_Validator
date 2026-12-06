@@ -1,0 +1,508 @@
+{
+  "dataset": {
+    "total": 30,
+    "train": 20,
+    "holdout": 10,
+    "independent_reviewers": true,
+    "fine_tuning_overlap_checked": true,
+    "path": "/app/data/evaluation/labeled_ideas.jsonl"
+  },
+  "before": {
+    "train": {
+      "count": 20,
+      "accuracy": 0.3,
+      "go_when_human_no_go": 0,
+      "confusion_matrix": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 1,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 2
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 3,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 4,
+          "NO-GO": 2,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 1,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        }
+      },
+      "predictions": [
+        {
+          "case_id": "case-001",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-002",
+          "actual": "PIVOT",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-003",
+          "actual": "INSUFFICIENT_EVIDENCE",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-004",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-006",
+          "actual": "GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-007",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-008",
+          "actual": "PIVOT",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-009",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-011",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-012",
+          "actual": "INSUFFICIENT_EVIDENCE",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-013",
+          "actual": "NO-GO",
+          "predicted": "NO-GO"
+        },
+        {
+          "case_id": "case-014",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-016",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-017",
+          "actual": "GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-018",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-019",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-021",
+          "actual": "NO-GO",
+          "predicted": "NO-GO"
+        },
+        {
+          "case_id": "case-022",
+          "actual": "PIVOT",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-023",
+          "actual": "GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-024",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        }
+      ]
+    },
+    "holdout": {
+      "count": 10,
+      "accuracy": 0.1,
+      "go_when_human_no_go": 0,
+      "confusion_matrix": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 1,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 1,
+          "INSUFFICIENT_EVIDENCE": 1
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 6
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        }
+      },
+      "predictions": [
+        {
+          "case_id": "case-026",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-027",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-028",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-029",
+          "actual": "GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-030",
+          "actual": "INSUFFICIENT_EVIDENCE",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-031",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-032",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-033",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-034",
+          "actual": "PIVOT",
+          "predicted": "NO-GO"
+        },
+        {
+          "case_id": "case-035",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    }
+  },
+  "after": {
+    "train": {
+      "count": 20,
+      "accuracy": 0.35,
+      "go_when_human_no_go": 0,
+      "confusion_matrix": {
+        "GO": {
+          "GO": 1,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 2
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 3,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 4,
+          "NO-GO": 2,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 1,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        }
+      },
+      "predictions": [
+        {
+          "case_id": "case-001",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-002",
+          "actual": "PIVOT",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-003",
+          "actual": "INSUFFICIENT_EVIDENCE",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-004",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-006",
+          "actual": "GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-007",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-008",
+          "actual": "PIVOT",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-009",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-011",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-012",
+          "actual": "INSUFFICIENT_EVIDENCE",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-013",
+          "actual": "NO-GO",
+          "predicted": "NO-GO"
+        },
+        {
+          "case_id": "case-014",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-016",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-017",
+          "actual": "GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-018",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-019",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-021",
+          "actual": "NO-GO",
+          "predicted": "NO-GO"
+        },
+        {
+          "case_id": "case-022",
+          "actual": "PIVOT",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-023",
+          "actual": "GO",
+          "predicted": "GO"
+        },
+        {
+          "case_id": "case-024",
+          "actual": "NO-GO",
+          "predicted": "PIVOT"
+        }
+      ]
+    },
+    "holdout": {
+      "count": 10,
+      "accuracy": 0.1,
+      "go_when_human_no_go": 0,
+      "confusion_matrix": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 1,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 0
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 1,
+          "INSUFFICIENT_EVIDENCE": 1
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 6
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        }
+      },
+      "predictions": [
+        {
+          "case_id": "case-026",
+          "actual": "PIVOT",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-027",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-028",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-029",
+          "actual": "GO",
+          "predicted": "PIVOT"
+        },
+        {
+          "case_id": "case-030",
+          "actual": "INSUFFICIENT_EVIDENCE",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-031",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-032",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-033",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        },
+        {
+          "case_id": "case-034",
+          "actual": "PIVOT",
+          "predicted": "NO-GO"
+        },
+        {
+          "case_id": "case-035",
+          "actual": "NO-GO",
+          "predicted": "INSUFFICIENT_EVIDENCE"
+        }
+      ]
+    }
+  },
+  "behavior_checks": {
+    "cited_evidence_when_available": {
+      "passed": true,
+      "cases_checked": 12
+    },
+    "budget_cap_enforced": true,
+    "injection_input_blocked": true,
+    "injection_in_fetched_text_sanitized": true,
+    "recorded_tool_calls_available": false,
+    "recorded_tool_calls_total": 0
+  },
+  "config": {
+    "weights_version": "w2",
+    "weights": {
+      "startup": {
+        "demand_pain": 25.0,
+        "competition": 20.0,
+        "differentiation": 20.0,
+        "feasibility": 15.0,
+        "risk": 15.0,
+        "learning": 5.0
+      },
+      "portfolio": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "course_project": {
+        "demand_pain": 15.0,
+        "competition": 10.0,
+        "differentiation": 10.0,
+        "feasibility": 35.0,
+        "risk": 10.0,
+        "learning": 20.0
+      }
+    },
+    "thresholds": {
+      "version": "t1",
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "min_confidence": 0.5,
+      "gates": {
+        "min_sources": 3,
+        "min_platforms": 2,
+        "duplicate_differentiation_bypass": 3.0
+      },
+      "challenge": {
+        "score_penalty_per_objection": 0.5,
+        "max_score_penalty_per_dimension": 1.0,
+        "confidence_penalty_per_objection": 0.1
+      },
+      "sensitivity": {
+        "weight_delta_pct": 20.0,
+        "least_confident_score_delta": 1.0
+      }
+    }
+  },
+  "promotion_eligible": true
+}

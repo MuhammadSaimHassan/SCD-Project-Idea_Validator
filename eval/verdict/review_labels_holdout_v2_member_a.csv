@@ -1,0 +1,11 @@
+case_id,reviewer_name,verdict,reason
+case-026,Saim Hassan (24i-3159),PIVOT,"Narrow, useful CLI idea, but the reference is a Rust binary; it would need a Python rewrite for this profile."
+case-027,Saim Hassan (24i-3159),NO-GO,"A platform for building, running and scaling agents is far beyond 240 team hours."
+case-028,Saim Hassan (24i-3159),NO-GO,A desktop app plus a CLI plus skills for six agents is several products.
+case-029,Saim Hassan (24i-3159),GO,"Local-first Markdown notes and tasks with AI chat over files fits Python/FastAPI, an education interest and a clear MVP."
+case-030,Saim Hassan (24i-3159),NO-GO,Detecting hidden cameras needs RF hardware that the profile doesn't include.
+case-031,Saim Hassan (24i-3159),NO-GO,"Training a 14 MB agentic model for edge devices is ML research, not a course-scale build."
+case-032,Saim Hassan (24i-3159),NO-GO,A single-file web server is low-level systems work in C and cross-platform binaries.
+case-033,Saim Hassan (24i-3159),NO-GO,Virtual paralegal services are a legal-services business with regulatory risk.
+case-034,Saim Hassan (24i-3159),PIVOT,A job board with matching is feasible in FastAPI if limited to a small region or niche.
+case-035,Saim Hassan (24i-3159),NO-GO,Auto-scaling virtual machines as a service is an infrastructure product.

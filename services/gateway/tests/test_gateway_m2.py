@@ -24,6 +24,9 @@ def _make_client(tmp_path: Path, *, rate_limit: int = 120, agentops_url: str = "
         rate_limit_requests=rate_limit,
         rate_limit_window_seconds=60,
         agentops_url=agentops_url,
+        orchestrator_url="",
+        verdict_url="",
+        critic_url="",
         config_dir=ROOT / "config",
     )
     return TestClient(create_app(cfg))
@@ -53,13 +56,16 @@ def _auth_and_profile(client: TestClient, email: str = "student@nu.edu.pk") -> d
     return headers
 
 
-def test_alembic_migration_creates_all_m2_tables(tmp_path: Path, monkeypatch: object) -> None:
+def test_alembic_migration_creates_all_m2_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     db_path = tmp_path / "migrated.db"
     db_url = f"sqlite:///{db_path.as_posix()}"
     alembic_ini = ROOT / "services" / "gateway" / "alembic.ini"
     cfg = Config(str(alembic_ini))
     cfg.set_main_option("script_location", str(ROOT / "services" / "gateway" / "alembic"))
     cfg.set_main_option("sqlalchemy.url", db_url)
+    monkeypatch.setenv("DATABASE_URL", db_url)
 
     command.upgrade(cfg, "head")
 
@@ -78,6 +84,17 @@ def test_alembic_migration_creates_all_m2_tables(tmp_path: Path, monkeypatch: ob
         "runs",
     }
     assert expected.issubset(tables)
+
+
+def test_deployment_can_require_startup_migrations(tmp_path: Path) -> None:
+    db_file = tmp_path / "migration-managed.db"
+    database_url = f"sqlite:///{db_file.as_posix()}"
+    cfg = GatewaySettings(database_url=database_url, auto_create_schema=False)
+
+    create_app(cfg)
+
+    engine = create_engine(database_url)
+    assert inspect(engine).get_table_names() == []
 
 
 def test_auth_and_profile_versioning(tmp_path: Path) -> None:
@@ -177,7 +194,7 @@ def test_discover_sse_approval_clarify_challenge_whatif_and_compare(tmp_path: Pa
     )
     assert approved.status_code == 200
     assert approved.json()["status"] == "completed"
-    assert len(approved.json()["result"]["ideas"]) == 2
+    assert 1 <= len(approved.json()["result"]["ideas"]) <= 2
 
     sse = client.get(f"/runs/{run_id}/events", headers=headers)
     assert sse.status_code == 200

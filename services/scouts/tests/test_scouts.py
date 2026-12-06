@@ -106,3 +106,20 @@ def test_run_scouts_isolates_failing_source() -> None:
     assert len(tools.requested_urls) >= 3
     assert len(set(tools.run_ids)) == 1
     assert tools.run_ids[0]
+
+
+def test_empty_hackernews_source_returns_no_items() -> None:
+    class EmptyToolsClient:
+        def fetch(self, req: FetchRequest) -> FetchResponse:
+            return FetchResponse(
+                url=req.url,
+                source=req.source,
+                status_code=200,
+                content='{"hits": []}',
+                fetched_at="2026-11-28T00:00:00Z",
+            )
+
+    items, errors = run_scouts(["hn"], EmptyToolsClient(), per_source_limit=1)
+
+    assert items == []
+    assert errors == {}

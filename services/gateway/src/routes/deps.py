@@ -74,4 +74,5 @@ def get_workflow_service(
         verdict_url=settings.verdict_url,
         orchestrator_url=settings.orchestrator_url,
         agentops_url=settings.agentops_url,
+        critic_url=settings.critic_url,
     )

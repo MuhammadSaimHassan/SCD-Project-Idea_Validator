@@ -1,6 +1,8 @@
 """FastAPI entrypoint for M6 Knowledge Base."""
 
-from fastapi import FastAPI
+import secrets
+
+from fastapi import FastAPI, Header, HTTPException
 
 from shared.schemas import SearchRequest, SearchResponse
 
@@ -15,7 +17,14 @@ def create_app(
 ) -> FastAPI:
     cfg = custom_settings or default_settings
     app = FastAPI(title="M6 Knowledge Base", version="0.1.0")
-    index = kb or HybridKnowledgeBase.from_snapshot(cfg.snapshot_path)
+    if cfg.require_snapshot and not cfg.snapshot_path.is_file():
+        raise FileNotFoundError(f"Required KB snapshot is missing: {cfg.snapshot_path}")
+    index = kb or HybridKnowledgeBase.from_snapshot(
+        cfg.snapshot_path,
+        vector_store_url=cfg.vector_store_url,
+    )
+    if cfg.require_snapshot and index.card_count == 0:
+        raise ValueError(f"Required KB snapshot contains no cards: {cfg.snapshot_path}")
 
     app.state.settings = cfg
     app.state.kb = index
@@ -28,11 +37,14 @@ def create_app(
     @app.get("/ready")
     def ready() -> dict[str, str | int]:
         store: HybridKnowledgeBase = app.state.kb
+        if store.vector_store is not None and not store.vector_store.ready():
+            raise HTTPException(status_code=503, detail="Qdrant vector store is unavailable")
         return {
             "status": "ready",
             "service": cfg.service_name,
             "cards_indexed": store.card_count,
             "chunks_indexed": store.chunk_count,
+            "vector_store": "qdrant" if store.vector_store is not None else "memory",
         }
 
     @app.get("/metrics")
@@ -55,6 +67,23 @@ def create_app(
         app.state.searches_total += 1
         store: HybridKnowledgeBase = app.state.kb
         return store.search(payload, mode="hybrid")
+
+    @app.post("/reload")
+    def reload_snapshot(x_reload_token: str | None = Header(default=None)) -> dict[str, int | str]:
+        if cfg.reload_token and not secrets.compare_digest(x_reload_token or "", cfg.reload_token):
+            raise HTTPException(status_code=403, detail="Invalid KB reload token")
+        store = HybridKnowledgeBase.from_snapshot(
+            cfg.snapshot_path,
+            vector_store_url=cfg.vector_store_url,
+        )
+        if cfg.require_snapshot and store.card_count == 0:
+            raise ValueError(f"Required KB snapshot contains no cards: {cfg.snapshot_path}")
+        app.state.kb = store
+        return {
+            "status": "reloaded",
+            "cards_indexed": store.card_count,
+            "chunks_indexed": store.chunk_count,
+        }
 
     return app
 

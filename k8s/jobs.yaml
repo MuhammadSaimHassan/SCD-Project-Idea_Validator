@@ -1,0 +1,145 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ingestion-refresh
+spec:
+  schedule: "0 6 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: ingestion
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: ingestion
+              image: idea-validator/gateway:local
+              imagePullPolicy: IfNotPresent
+              command:
+                - python
+              args:
+                - -m
+                - jobs.ingestion.src.run
+                - --sources
+                - hn,github,yc
+                - --per-source
+                - "100"
+                - --db
+                - /app/data/kb/knowledge.db
+                - --snapshot
+                - /app/data/snapshot/cards.jsonl
+                - --drift-report
+                - /app/data/eval/results/drift_report.json
+                - --reload-url
+                - http://kb:8000
+              envFrom:
+                - configMapRef:
+                    name: idea-validator-config
+              env:
+                - name: KB_RELOAD_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: idea-validator-secrets
+                      key: KB_RELOAD_TOKEN
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 512Mi
+                limits:
+                  cpu: "1"
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: knowledge
+                  mountPath: /app/data
+          volumes:
+            - name: knowledge
+              persistentVolumeClaim:
+                claimName: knowledge-data
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: verdict-evaluation
+spec:
+  suspend: true
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels:
+        app: evaluation
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: evaluation
+          image: idea-validator/gateway:local
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+          args:
+            - -m
+            - eval.verdict.cli
+            - --dataset
+            - /app/data/evaluation/labeled_ideas.jsonl
+            - --output
+            - /app/data/evaluation/verdict_tuning.json
+            - --trace-dir
+            - /app/data/traces
+          envFrom:
+            - configMapRef:
+                name: idea-validator-config
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: evaluation-data
+              mountPath: /app/data/evaluation
+            - name: evaluation-data
+              mountPath: /app/jobs/finetune/data
+              subPath: finetune
+            - name: traces
+              mountPath: /app/data/traces
+              readOnly: true
+      volumes:
+        - name: evaluation-data
+          persistentVolumeClaim:
+            claimName: evaluation-data
+        - name: traces
+          persistentVolumeClaim:
+            claimName: agentops-traces

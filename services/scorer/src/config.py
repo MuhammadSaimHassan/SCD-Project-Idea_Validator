@@ -14,8 +14,17 @@ class ScorerSettings(BaseSettings):
 
     primary_model_name: str = "scorer-lora@v1"
     model_backend_url: str = ""  # Optional llama.cpp / Ollama URL
+    hosted_llm_provider: str = "gemini"
     hosted_llm_api_key: str = ""
-    hosted_llm_model: str = "gemini-2.0-flash"
+    hosted_llm_model: str = "gemini-3.5-flash"
+    xai_api_key: str = ""
+    xai_model: str = "grok-4.7"
+    hosted_llm_as_primary: bool = False
+    hosted_llm_min_interval_seconds: float = 0.0
+    hosted_input_cost_per_million: float = 0.75
+    hosted_output_cost_per_million: float = 4.5
+    xai_input_cost_per_million: float = 2.0
+    xai_output_cost_per_million: float = 6.0
     request_timeout_seconds: float = 15.0
 
 

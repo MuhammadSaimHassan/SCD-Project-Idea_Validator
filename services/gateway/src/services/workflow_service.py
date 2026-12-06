@@ -4,11 +4,14 @@ import json
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from time import perf_counter
+from typing import Any, cast
 
 import httpx
 
 from services.agentops.src.client import emit_trace
+from services.agentops.src.store import TraceStore
+from services.critic.src.guardrails import check_claims
 from services.gateway.src.repositories.cache import VersionedCache, verdict_cache_key
 from services.gateway.src.repositories.idea_repo import IdeaRepository
 from services.gateway.src.repositories.run_repo import RunRepository
@@ -24,10 +27,15 @@ from services.gateway.src.routes.schemas import (
     RunStatusResponse,
     ValidateRunRequest,
 )
+from services.orchestrator.src.state_machine import Orchestrator
 from shared.config import load_thresholds, load_weights
 from shared.schemas import (
+    CheckRequest,
+    CheckResponse,
+    ClaimItem,
     DimensionName,
     DimensionScore,
+    EvidenceItem,
     GatesResult,
     GateStatus,
     SensitivityResult,
@@ -64,6 +72,7 @@ class WorkflowService:
         verdict_url: str = "",
         orchestrator_url: str = "",
         agentops_url: str = "",
+        critic_url: str = "",
     ) -> None:
         self._users = user_repo
         self._ideas = idea_repo
@@ -74,6 +83,7 @@ class WorkflowService:
         self._verdict_url = verdict_url.rstrip("/")
         self._orchestrator_url = orchestrator_url.rstrip("/")
         self._agentops_url = agentops_url.rstrip("/")
+        self._critic_url = critic_url.rstrip("/")
 
     def _emit_trace_events(self, run_id: str, events: list[dict[str, Any]]) -> None:
         for event in events:
@@ -91,10 +101,167 @@ class WorkflowService:
                     tool=tool or None,
                     input={"message": str(event.get("message", ""))},
                     output=event,
+                    latency_ms=int(event.get("latency_ms", 0)),
                     cache_hit=bool(event.get("cache_hit", False)),
                     ts=str(event["ts"]),
                 ),
             )
+
+    def _run_orchestrator_discover(
+        self,
+        run_id: str,
+        profile: StudentProfile,
+        payload: DiscoverRequest,
+    ) -> dict[str, Any]:
+        request_data = {
+            "run_id": run_id,
+            "profile": profile.model_dump(mode="json"),
+            "niche_wish": payload.niche_wish,
+            "max_ideas": payload.max_ideas,
+        }
+        if self._orchestrator_url:
+            response = httpx.post(
+                f"{self._orchestrator_url}/discover",
+                json=request_data,
+                timeout=120.0,
+            )
+            response.raise_for_status()
+            return cast(dict[str, Any], response.json())
+
+        orchestrator = Orchestrator(
+            config_dir=self._config_dir,
+            snapshot_path=self._config_dir.parent / "data" / "snapshot" / "cards.jsonl",
+            trace_store=TraceStore(self._config_dir.parent / "data" / "traces"),
+            max_debate_rounds=3,
+        )
+        return orchestrator.discover(
+            profile,
+            max_ideas=payload.max_ideas,
+            niche_wish=payload.niche_wish,
+            run_id=run_id,
+        )
+
+    def _run_orchestrator_validate(
+        self,
+        run_id: str,
+        idea_id: str,
+        profile: StudentProfile,
+        payload: ValidateRunRequest,
+    ) -> dict[str, Any]:
+        request_data = {
+            "run_id": run_id,
+            "idea_id": idea_id,
+            "version": 1,
+            "title": payload.title,
+            "idea_text": payload.idea_text,
+            "profile": profile.model_dump(mode="json"),
+            "estimated_build_hours": payload.estimated_build_hours,
+            "simulate_thin_evidence": payload.simulate_thin_evidence,
+        }
+        if self._orchestrator_url:
+            response = httpx.post(
+                f"{self._orchestrator_url}/validate",
+                json=request_data,
+                timeout=120.0,
+            )
+            response.raise_for_status()
+            return cast(dict[str, Any], response.json())
+
+        orchestrator = Orchestrator(
+            config_dir=self._config_dir,
+            snapshot_path=self._config_dir.parent / "data" / "snapshot" / "cards.jsonl",
+            trace_store=TraceStore(self._config_dir.parent / "data" / "traces"),
+            max_debate_rounds=3,
+        )
+        verdict = orchestrator.validate(
+            payload.idea_text,
+            profile,
+            idea_id=idea_id,
+            version=1,
+            estimated_build_hours=payload.estimated_build_hours,
+            run_id=run_id,
+            simulate_thin_evidence=payload.simulate_thin_evidence,
+        )
+        return {
+            "run_id": run_id,
+            "verdict": verdict.model_dump(mode="json"),
+            "evidence": [item.model_dump(mode="json") for item in orchestrator.run_evidence],
+            "gate_inputs": (
+                orchestrator.gate_inputs.model_dump(mode="json")
+                if orchestrator.gate_inputs is not None
+                else None
+            ),
+            "events": orchestrator.events,
+        }
+
+    def _record_completed_workflow(
+        self,
+        run_id: str,
+        workflow: str,
+        upstream_events: list[dict[str, Any]],
+        prior_events: list[dict[str, Any]],
+        started: float,
+    ) -> list[dict[str, Any]]:
+        events = list(prior_events)
+        offset = len(events)
+        for index, upstream in enumerate(upstream_events, start=1):
+            event = dict(upstream)
+            event["step"] = offset + index
+            events.append(event)
+        summary = [
+            {
+                "step": offset + len(upstream_events) + 1,
+                "agent": "gateway",
+                "tool": f"{workflow}_completed",
+                "spend_usd": sum(float(event.get("spend_usd", 0.0)) for event in upstream_events),
+                "message": (
+                    f"{workflow.title()} workflow completed with "
+                    f"{len(upstream_events)} orchestrator steps"
+                ),
+                "latency_ms": int((perf_counter() - started) * 1000),
+                "ts": _now_iso(),
+            }
+        ]
+        if upstream_events:
+            summary.insert(
+                0,
+                {
+                    "step": offset + len(upstream_events) + 2,
+                    "agent": "gateway",
+                    "tool": f"{workflow}_result_persisted",
+                    "spend_usd": 0.0,
+                    "message": "Persisted workflow output and evidence references",
+                    "ts": _now_iso(),
+                },
+            )
+        self._emit_trace_events(run_id, summary)
+        return events
+
+    def _prior_run_data(self, run_id: str) -> dict[str, Any]:
+        row = self._runs.get_run(run_id)
+        if row is None or not row.result_json:
+            return {}
+        value = json.loads(row.result_json)
+        return value if isinstance(value, dict) else {}
+
+    def _stored_gate_inputs(self, run_id: str, verdict: Verdict) -> GateInputs:
+        data = self._prior_run_data(run_id)
+        raw = data.get("gate_inputs")
+        if isinstance(raw, dict):
+            return GateInputs.model_validate(raw)
+        evidence = [
+            EvidenceItem.model_validate(item)
+            for item in data.get("evidence", [])
+            if isinstance(item, dict)
+        ]
+        row = self._runs.get_run(run_id)
+        request = json.loads(row.request_json) if row is not None else {}
+        estimate = float(request.get("estimated_build_hours", 60.0))
+        return GateInputs(
+            n_sources=len({item.card_id for item in evidence}),
+            n_platforms=len({item.source for item in evidence}),
+            estimated_build_hours=estimate,
+        )
 
     def _require_profile(self, user_id: str) -> StudentProfile:
         profile = self._users.get_profile(user_id)
@@ -127,11 +294,7 @@ class WorkflowService:
         base = payload.verdict_request
         updated_scores = [
             s.model_copy(
-                update={
-                    "score": max(
-                        0.0, min(5.0, float(payload.dimension_override[s.dimension]))
-                    )
-                }
+                update={"score": max(0.0, min(5.0, float(payload.dimension_override[s.dimension])))}
             )
             if s.dimension in payload.dimension_override
             else s
@@ -180,8 +343,7 @@ class WorkflowService:
             )
         if not feas_ok:
             failures["feasibility"] = (
-                f"Estimated {req.gate_inputs.estimated_build_hours:.1f}h exceeds "
-                f"{avail_hours:.1f}h"
+                f"Estimated {req.gate_inputs.estimated_build_hours:.1f}h exceeds {avail_hours:.1f}h"
             )
         if not risk_ok:
             failures["risk"] = "; ".join(req.gate_inputs.risk_blockers)
@@ -267,55 +429,6 @@ class WorkflowService:
             insufficient_reasons=insufficient,
         )
 
-    def _build_draft_scores(
-        self, idea_text: str, profile: StudentProfile, *, thin_evidence: bool
-    ) -> tuple[list[DimensionScore], GateInputs]:
-        avail = profile.hours_per_week * profile.weeks_available * profile.team_size
-        est_hours = min(avail * 0.7, 80.0)
-        feas_score = 4.0 if est_hours <= avail else 1.5
-        base = 3.5 if len(idea_text) > 40 else 3.0
-        if thin_evidence:
-            scores = [
-                DimensionScore(
-                    dimension=dim,
-                    score=2.0,
-                    confidence=0.3,
-                    evidence_ids=[],
-                    features={"n_sources": 1},
-                    reason="Not enough sources found in KB",
-                    rubric_version=f"{dim.value}@v1",
-                    model="pending-m10",
-                    abstained=True,
-                )
-                for dim in DimensionName
-            ]
-            return scores, GateInputs(
-                n_sources=1, n_platforms=1, estimated_build_hours=est_hours
-            )
-
-        values = {
-            DimensionName.DEMAND_PAIN: base,
-            DimensionName.COMPETITION: 3.0,
-            DimensionName.DIFFERENTIATION: 3.5,
-            DimensionName.FEASIBILITY: feas_score,
-            DimensionName.RISK: 4.5,
-            DimensionName.LEARNING: 4.0,
-        }
-        scores = [
-            DimensionScore(
-                dimension=dim,
-                score=values[dim],
-                confidence=0.8,
-                evidence_ids=[f"card_seed_{idx}#c0"],
-                features={"n_sources": 4},
-                reason=f"Initial evidence citation card_seed_{idx}#c0 for {dim.value}",
-                rubric_version=f"{dim.value}@v1",
-                model="gateway-bootstrap",
-            )
-            for idx, dim in enumerate(DimensionName, start=1)
-        ]
-        return scores, GateInputs(n_sources=4, n_platforms=2, estimated_build_hours=est_hours)
-
     def start_discover(self, user_id: str, payload: DiscoverRequest) -> RunStatusResponse:
         profile = self._require_profile(user_id)
         run_id = f"run_{uuid.uuid4().hex[:10]}"
@@ -367,41 +480,14 @@ class WorkflowService:
         payload: DiscoverRequest,
         prior_events: list[dict[str, Any]],
     ) -> RunStatusResponse:
-        niche = payload.niche_wish.strip() or (
-            profile.interests[0] if profile.interests else "devtools"
-        )
-        candidates = [
-            (
-                f"{niche.title()} Gap Monitor",
-                f"Automated {niche} pain tracker built for small teams.",
-            ),
-            (
-                f"Lightweight {niche.title()} Validator",
-                f"CLI and dashboard helping students scope {niche} projects safely.",
-            ),
-            (
-                f"{niche.title()} Evidence Copilot",
-                f"Local-first workflow tool targeting missing features in {niche}.",
-            ),
-        ][: payload.max_ideas]
-
+        started = perf_counter()
+        result = self._run_orchestrator_discover(run_id, profile, payload)
         ranked_cards: list[dict[str, Any]] = []
-        for idx, (title, idea_text) in enumerate(candidates, start=1):
-            idea_id = f"idea_{uuid.uuid4().hex[:8]}"
-            scores, gate_inputs = self._build_draft_scores(
-                idea_text, profile, thin_evidence=False
-            )
-            if idx == 2:
-                scores[1] = scores[1].model_copy(update={"score": 2.0})
-            v_req = VerdictRequest(
-                idea_id=idea_id,
-                version=1,
-                run_id=run_id,
-                profile=profile,
-                scores=scores,
-                gate_inputs=gate_inputs,
-            )
-            verdict = self._call_verdict_engine(v_req)
+        for row in result.get("ideas", []):
+            idea_id = str(row["idea_id"])
+            title = str(row["title"])
+            idea_text = str(row["description"])
+            verdict = Verdict.model_validate(row["verdict"])
             self._ideas.create_idea_with_verdict(
                 idea_id=idea_id,
                 user_id=user_id,
@@ -410,28 +496,28 @@ class WorkflowService:
                 idea_text=idea_text,
                 verdict=verdict,
             )
-            ranked_cards.append({"title": title, "verdict": verdict.model_dump(mode="json")})
+            ranked_cards.append(
+                {
+                    "idea_id": idea_id,
+                    "title": title,
+                    "description": idea_text,
+                    "evidence": row.get("evidence", []),
+                    "evidence_ids": row.get("evidence_ids", []),
+                    "verdict": verdict.model_dump(mode="json"),
+                }
+            )
 
-        ranked_cards.sort(key=lambda c: float(c["verdict"]["score"]), reverse=True)
-        events = list(prior_events) + [
-            {
-                "step": len(prior_events) + 1,
-                "agent": "ideator",
-                "tool": "search_kb",
-                "spend_usd": 0.02,
-                "message": f"Generated {len(ranked_cards)} candidate ideas in {niche}",
-                "ts": _now_iso(),
-            },
-            {
-                "step": len(prior_events) + 2,
-                "agent": "verdict_engine",
-                "tool": "evaluate_verdict",
-                "spend_usd": 0.02,
-                "message": "Ranked surviving ideas by deterministic score",
-                "ts": _now_iso(),
-            },
-        ]
-        self._ideas.upsert_trace_index(run_id, cost_usd=0.02, latency_ms=120, status="completed")
+        upstream_events = list(result.get("events", []))
+        events = self._record_completed_workflow(
+            run_id, "discover", upstream_events, prior_events, started
+        )
+        run_cost = sum(float(event.get("spend_usd", 0.0)) for event in upstream_events)
+        self._ideas.upsert_trace_index(
+            run_id,
+            cost_usd=run_cost,
+            latency_ms=int((perf_counter() - started) * 1000),
+            status="completed",
+        )
         row = self._runs.update_run(
             run_id,
             status="completed",
@@ -439,7 +525,6 @@ class WorkflowService:
             clear_approval=True,
             result={"ideas": ranked_cards},
         )
-        self._emit_trace_events(run_id, events[len(prior_events) :])
         return self._to_run_response(row)
 
     def start_validate(self, user_id: str, payload: ValidateRunRequest) -> RunStatusResponse:
@@ -506,38 +591,51 @@ class WorkflowService:
         payload: ValidateRunRequest,
         prior_events: list[dict[str, Any]],
     ) -> RunStatusResponse:
-        w_ver = "w1"
+        started = perf_counter()
+        idea_id = f"idea_{uuid.uuid4().hex[:8]}"
         cache_key = verdict_cache_key(
             payload.idea_text,
             profile.profile_version,
             self._rubric_version,
-            w_ver,
+            "w1",
         )
         cached, cache_hit = self._cache.get_json(cache_key)
-        idea_id = f"idea_{uuid.uuid4().hex[:8]}"
-
         if cached is not None and not payload.simulate_thin_evidence:
-            verdict = Verdict.model_validate(cached).model_copy(
+            cached_result = cached if isinstance(cached, dict) else {}
+            cached_verdict = cached_result.get("verdict", cached_result)
+            verdict = Verdict.model_validate(cached_verdict).model_copy(
                 update={"idea_id": idea_id, "run_id": run_id}
             )
+            evidence = list(cached_result.get("evidence", []))
+            gate_inputs = cached_result.get("gate_inputs")
+            upstream_events: list[dict[str, Any]] = [
+                {
+                    "step": 1,
+                    "agent": "gateway_cache",
+                    "tool": "verdict_cache_hit",
+                    "spend_usd": 0.0,
+                    "cache_hit": True,
+                    "message": (
+                        "Reused a profile and rubric version-matched evidence-backed verdict"
+                    ),
+                    "ts": _now_iso(),
+                }
+            ]
         else:
-            scores, gate_inputs = self._build_draft_scores(
-                payload.idea_text, profile, thin_evidence=payload.simulate_thin_evidence
-            )
-            gate_inputs = gate_inputs.model_copy(
-                update={"estimated_build_hours": payload.estimated_build_hours}
-            )
-            v_req = VerdictRequest(
-                idea_id=idea_id,
-                version=1,
-                run_id=run_id,
-                profile=profile,
-                scores=scores,
-                gate_inputs=gate_inputs,
-            )
-            verdict = self._call_verdict_engine(v_req)
+            result = self._run_orchestrator_validate(run_id, idea_id, profile, payload)
+            verdict = Verdict.model_validate(result["verdict"])
+            evidence = list(result.get("evidence", []))
+            gate_inputs = result.get("gate_inputs")
+            upstream_events = list(result.get("events", []))
             if not payload.simulate_thin_evidence:
-                self._cache.set_json(cache_key, verdict.model_dump(mode="json"))
+                self._cache.set_json(
+                    cache_key,
+                    {
+                        "verdict": verdict.model_dump(mode="json"),
+                        "evidence": evidence,
+                        "gate_inputs": gate_inputs,
+                    },
+                )
 
         self._ideas.create_idea_with_verdict(
             idea_id=idea_id,
@@ -547,27 +645,15 @@ class WorkflowService:
             idea_text=payload.idea_text,
             verdict=verdict,
         )
-        events = list(prior_events) + [
-            {
-                "step": len(prior_events) + 1,
-                "agent": "scorers",
-                "tool": "score_dimensions",
-                "spend_usd": 0.0 if cache_hit else 0.015,
-                "cache_hit": cache_hit,
-                "message": "Cache hit" if cache_hit else "Scored 6 dimensions with evidence",
-                "ts": _now_iso(),
-            },
-            {
-                "step": len(prior_events) + 2,
-                "agent": "verdict_engine",
-                "tool": "evaluate_verdict",
-                "spend_usd": 0.0,
-                "message": f"Verdict: {verdict.verdict.value} ({verdict.score})",
-                "ts": _now_iso(),
-            },
-        ]
+        events = self._record_completed_workflow(
+            run_id, "validate", upstream_events, prior_events, started
+        )
+        run_cost = sum(float(event.get("spend_usd", 0.0)) for event in upstream_events)
         self._ideas.upsert_trace_index(
-            run_id, cost_usd=0.0 if cache_hit else 0.015, latency_ms=45, status="completed"
+            run_id,
+            cost_usd=run_cost,
+            latency_ms=int((perf_counter() - started) * 1000),
+            status="completed",
         )
         row = self._runs.update_run(
             run_id,
@@ -575,9 +661,13 @@ class WorkflowService:
             events=events,
             clear_question=True,
             clear_approval=True,
-            result={"verdict": verdict.model_dump(mode="json"), "cache_hit": cache_hit},
+            result={
+                "verdict": verdict.model_dump(mode="json"),
+                "cache_hit": cache_hit,
+                "evidence": evidence,
+                "gate_inputs": gate_inputs,
+            },
         )
-        self._emit_trace_events(run_id, events[len(prior_events) :])
         return self._to_run_response(row)
 
     def get_run(self, user_id: str, run_id: str) -> RunStatusResponse:
@@ -586,9 +676,7 @@ class WorkflowService:
             raise KeyError("Run not found")
         return self._to_run_response(row)
 
-    def answer_run(
-        self, user_id: str, run_id: str, payload: dict[str, Any]
-    ) -> RunStatusResponse:
+    def answer_run(self, user_id: str, run_id: str, payload: dict[str, Any]) -> RunStatusResponse:
         row = self._runs.get_run(run_id)
         if row is None or row.user_id != user_id:
             raise KeyError("Run not found")
@@ -614,9 +702,7 @@ class WorkflowService:
             run_id, user_id, profile, ValidateRunRequest.model_validate(req_data), events
         )
 
-    def approve_run(
-        self, user_id: str, run_id: str, payload: ApprovalRequest
-    ) -> RunStatusResponse:
+    def approve_run(self, user_id: str, run_id: str, payload: ApprovalRequest) -> RunStatusResponse:
         row = self._runs.get_run(run_id)
         if row is None or row.user_id != user_id:
             raise KeyError("Run not found")
@@ -658,9 +744,7 @@ class WorkflowService:
             run_id, user_id, profile, ValidateRunRequest.model_validate(req_data), events
         )
 
-    def challenge_idea(
-        self, user_id: str, idea_id: str, payload: ChallengeRequest
-    ) -> Verdict:
+    def challenge_idea(self, user_id: str, idea_id: str, payload: ChallengeRequest) -> Verdict:
         idea = self._ideas.get_idea(idea_id)
         if idea is None or idea.user_id != user_id:
             raise KeyError("Idea not found")
@@ -671,30 +755,78 @@ class WorkflowService:
         profile = self._require_profile(user_id)
 
         run_id = f"run_{uuid.uuid4().hex[:10]}"
+        prior_data = self._prior_run_data(prev_verdict.run_id)
+        evidence = [
+            EvidenceItem.model_validate(item)
+            for item in prior_data.get("evidence", [])
+            if isinstance(item, dict)
+        ]
+        dimension_score = next(
+            (item for item in prev_verdict.scores if item.dimension == payload.dimension),
+            None,
+        )
+        cited_ids = dimension_score.evidence_ids if dimension_score else []
+        check_request = CheckRequest(
+            run_id=run_id,
+            claims=[
+                ClaimItem(
+                    claim_id=payload.dimension.value,
+                    text=payload.claim,
+                    evidence_ids=cited_ids,
+                )
+            ],
+            evidence=evidence,
+        )
+        if self._critic_url:
+            response = httpx.post(
+                f"{self._critic_url}/check",
+                json=check_request.model_dump(mode="json"),
+                timeout=10.0,
+            )
+            response.raise_for_status()
+            check_result = CheckResponse.model_validate(response.json())
+        else:
+            check_result = check_claims(check_request)
+        supported = bool(check_result.results and check_result.results[0].supported)
+        emit_trace(
+            self._agentops_url,
+            TraceRecord(
+                run_id=run_id,
+                step_id=1,
+                agent="critic",
+                kind=TraceKind.DECISION,
+                tool="check_challenge_claim",
+                input=check_request.model_dump(mode="json"),
+                output=check_result.model_dump(mode="json"),
+                ts=_now_iso(),
+            ),
+        )
         verdict_req = VerdictRequest(
             idea_id=idea_id,
             version=prev_verdict.version + 1,
             run_id=run_id,
             profile=profile,
             scores=prev_verdict.scores,
-            gate_inputs=GateInputs(
-                n_sources=4,
-                n_platforms=2,
-                estimated_build_hours=60.0,
-            ),
-            accepted_objections={payload.dimension: 1},
+            gate_inputs=self._stored_gate_inputs(prev_verdict.run_id, prev_verdict),
+            accepted_objections={payload.dimension: 1} if supported else {},
         )
         new_verdict = self._call_verdict_engine(verdict_req)
         self._ideas.add_version_with_verdict(
             idea_id=idea_id,
-            idea_text=f"{ver_row.text}\n[Challenge on {payload.dimension.value}]: {payload.claim}",
+            idea_text=(
+                f"{ver_row.text}\n[Challenge accepted by critic on "
+                f"{payload.dimension.value}]: {payload.claim}"
+                if supported
+                else (
+                    f"{ver_row.text}\n[Challenge rejected by critic on "
+                    f"{payload.dimension.value}]: {payload.claim}"
+                )
+            ),
             verdict=new_verdict,
         )
         return new_verdict
 
-    def whatif_idea(
-        self, user_id: str, idea_id: str, payload: ApplyWhatIfRequest
-    ) -> Verdict:
+    def whatif_idea(self, user_id: str, idea_id: str, payload: ApplyWhatIfRequest) -> Verdict:
         idea = self._ideas.get_idea(idea_id)
         if idea is None or idea.user_id != user_id:
             raise KeyError("Idea not found")
@@ -711,11 +843,7 @@ class WorkflowService:
             run_id=run_id,
             profile=profile,
             scores=prev_verdict.scores,
-            gate_inputs=GateInputs(
-                n_sources=4,
-                n_platforms=2,
-                estimated_build_hours=60.0,
-            ),
+            gate_inputs=self._stored_gate_inputs(prev_verdict.run_id, prev_verdict),
         )
         new_verdict = self._call_whatif_engine(
             WhatIfRequest(
@@ -756,9 +884,7 @@ class WorkflowService:
             for ver, verdict in rows
         ]
 
-    def compare_ideas(
-        self, user_id: str, left_id: str, right_id: str
-    ) -> CompareIdeasResponse:
+    def compare_ideas(self, user_id: str, left_id: str, right_id: str) -> CompareIdeasResponse:
         left_idea = self._ideas.get_idea(left_id)
         right_idea = self._ideas.get_idea(right_id)
         if (
@@ -776,8 +902,7 @@ class WorkflowService:
         left_map = {s.dimension.value: s.score for s in left_latest[1].scores}
         right_map = {s.dimension.value: s.score for s in right_latest[1].scores}
         deltas = {
-            dim.value: round(left_map[dim.value] - right_map[dim.value], 2)
-            for dim in DimensionName
+            dim.value: round(left_map[dim.value] - right_map[dim.value], 2) for dim in DimensionName
         }
 
         return CompareIdeasResponse(

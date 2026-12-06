@@ -1,9 +1,10 @@
 from pathlib import Path
+from time import perf_counter
 
 from services.agentops.src.budgets import BudgetApprovalRequired
 from services.agentops.src.store import TraceStore, replay_recorded_results
 from services.orchestrator.src.state_machine import BudgetExceeded, Orchestrator
-from shared.schemas import GoalType, StudentProfile
+from shared.schemas import GoalType, StudentProfile, TraceKind, VerdictLabel
 
 
 def _profile(tmp_path: Path) -> StudentProfile:
@@ -26,7 +27,7 @@ def test_validate_and_discover_record_traces(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[3]
     orchestrator = Orchestrator(
         config_dir=root / "config",
-        snapshot_path=root / "data/snapshot/cards.jsonl",
+        snapshot_path=root / "eval/retrieval/eval_cards.jsonl",
         trace_store=TraceStore(tmp_path / "traces"),
     )
     verdict = orchestrator.validate("Student study planning assistant", profile)
@@ -48,7 +49,7 @@ def test_budget_stop_is_bounded(tmp_path: Path) -> None:
     root = Path(__file__).resolve().parents[3]
     orchestrator = Orchestrator(
         config_dir=root / "config",
-        snapshot_path=root / "data/snapshot/cards.jsonl",
+        snapshot_path=root / "eval/retrieval/eval_cards.jsonl",
         max_steps=1,
         trace_store=TraceStore(tmp_path / "traces"),
     )
@@ -65,17 +66,19 @@ def test_orchestrator_stops_and_records_approval_boundary(tmp_path: Path) -> Non
     root = Path(__file__).resolve().parents[3]
     orchestrator = Orchestrator(
         config_dir=root / "config",
-        snapshot_path=root / "data/snapshot/cards.jsonl",
+        snapshot_path=root / "eval/retrieval/eval_cards.jsonl",
         trace_store=TraceStore(tmp_path / "traces"),
     )
     run_id = orchestrator._begin_run()
     try:
         orchestrator._trace(
             run_id,
-            1,
             "model",
+            TraceKind.TOOL_CALL,
             "llm_call",
             {"status": "pending"},
+            {"status": "started"},
+            started=perf_counter(),
             cost_usd=0.11,
         )
     except BudgetApprovalRequired:
@@ -84,3 +87,21 @@ def test_orchestrator_stops_and_records_approval_boundary(tmp_path: Path) -> Non
         raise AssertionError("Approval threshold did not stop the run")
     trace = TraceStore(tmp_path / "traces").list_run(run_id)
     assert trace[0].error is not None
+
+
+def test_empty_snapshot_returns_insufficient_evidence(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[3]
+    empty_snapshot = tmp_path / "empty.jsonl"
+    empty_snapshot.write_text("", encoding="utf-8")
+    trace_store = TraceStore(tmp_path / "traces")
+    orchestrator = Orchestrator(
+        config_dir=root / "config",
+        snapshot_path=empty_snapshot,
+        trace_store=trace_store,
+    )
+
+    verdict = orchestrator.validate("A study planning tool", _profile(tmp_path))
+
+    assert verdict.verdict == VerdictLabel.INSUFFICIENT_EVIDENCE
+    assert all(score.abstained for score in verdict.scores)
+    assert any(record.tool == "hybrid_search" for record in trace_store.list_run(verdict.run_id))

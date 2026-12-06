@@ -1,0 +1,31 @@
+services:
+  kb:
+    environment:
+      VECTOR_STORE_URL: ""
+
+  scorer:
+    environment:
+      HOSTED_LLM_PROVIDER: gemini
+      HOSTED_LLM_AS_PRIMARY: "true"
+      HOSTED_LLM_MODEL: ${HOSTED_LLM_MODEL:-gemini-3.5-flash-lite}
+      HOSTED_LLM_MIN_INTERVAL_SECONDS: "5"
+      REQUEST_TIMEOUT_SECONDS: "90"
+    networks:
+      - app
+      - tools-egress
+
+  validators:
+    environment:
+      REQUEST_TIMEOUT_SECONDS: "120"
+
+  benchmark-runner:
+    image: idea-validator/validators:local
+    entrypoint: ["python"]
+    user: "0:0"
+    environment:
+      PYTHONPATH: /app
+    volumes:
+      - ./data:/app/data:ro
+      - ./eval:/app/eval:rw
+    networks:
+      - app

@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_validators_score_all_six_dimensions_in_parallel() -> None:
-    client = TestClient(create_app(ValidatorsSettings(rubrics_dir=ROOT / "rubrics")))
+    client = TestClient(
+        create_app(ValidatorsSettings(rubrics_dir=ROOT / "rubrics", scorer_url=""))
+    )
     assert client.get("/health").status_code == 200
     assert client.get("/ready").json()["parallel_scorers"] == 4
 
@@ -60,7 +62,9 @@ def test_validators_score_all_six_dimensions_in_parallel() -> None:
 
 
 def test_validators_abstain_when_evidence_is_empty() -> None:
-    client = TestClient(create_app(ValidatorsSettings(rubrics_dir=ROOT / "rubrics")))
+    client = TestClient(
+        create_app(ValidatorsSettings(rubrics_dir=ROOT / "rubrics", scorer_url=""))
+    )
     payload = {
         "idea_text": "Unsupported idea",
         "profile": {

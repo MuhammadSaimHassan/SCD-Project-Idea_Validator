@@ -8,6 +8,6 @@
   2. Keyword search only (Okapi BM25)
   3. Hybrid search (Vector + BM25 via RRF) with exact-match & token-coverage reranking
 - **Decision:** Hybrid search (Vector + BM25 via RRF) with reranking.
-- **Why:** Evaluated across 22 hand-written queries (`eval/retrieval/queries.json`) on the 1,649-card snapshot (`data/snapshot/cards.jsonl`): vector-only achieved `Recall@5 = 1.0000` and `MRR@5 = 0.9545` (182.55 ms/query), BM25 keyword achieved `Recall@5 = 1.0000` and `MRR@5 = 1.0000` (192.72 ms/query), and hybrid+rerank achieved **`Recall@5 = 1.0000` and `MRR@5 = 1.0000` (174.07 ms/query)** while preserving robustness on both semantic and exact-name lookups.
-- **Cost:** Requires maintaining both the dense vector index and BM25 inverted index in M6 (~174 ms average query latency over 3,540 chunks in Python).
+- **Why:** Re-evaluated on 2026-12-06 across 22 hand-written queries (`eval/retrieval/queries.json`) on the restored 1,649-card snapshot (`data/snapshot/cards.jsonl`). Vector-only achieved `Recall@5 = 1.0000` and `MRR@5 = 0.9545`; BM25 keyword achieved `Recall@5 = 1.0000` and `MRR@5 = 1.0000`; hybrid+rerank achieved **`Recall@5 = 1.0000` and `MRR@5 = 1.0000`**. The measured results, including per-mode latency, are stored in `eval/results/retrieval_full_snapshot.json`.
+- **Cost:** Requires maintaining both the dense vector index and BM25 inverted index in M6. The full-snapshot evaluation measured 316.58 ms average hybrid latency across 3,540 chunks in Python; this is a local measurement, not a load-test result.
 - **AI use:** Retrieval module and evaluation script drafted with AI; query set (`queries.json`), benchmark run, and ADR numbers verified by us.

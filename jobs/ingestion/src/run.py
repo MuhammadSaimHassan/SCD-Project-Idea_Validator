@@ -2,8 +2,10 @@
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 from services.agentops.src.drift import build_drift_report
 from services.analyst.src.analyzer import load_cards
@@ -45,6 +47,16 @@ def main(argv: list[str] | None = None) -> int:
         default="eval/results/drift_report.json",
         help="Output path for the post-ingestion drift report",
     )
+    parser.add_argument(
+        "--reload-url",
+        default="",
+        help="Reload the KB at this base URL after writing the new snapshot",
+    )
+    parser.add_argument(
+        "--reload-token",
+        default=os.getenv("KB_RELOAD_TOKEN", ""),
+        help="Token for the KB reload endpoint (prefer the KB_RELOAD_TOKEN environment variable)",
+    )
     args = parser.parse_args(argv)
 
     snapshot_path = Path(args.snapshot)
@@ -68,6 +80,13 @@ def main(argv: list[str] | None = None) -> int:
     drift_path.parent.mkdir(parents=True, exist_ok=True)
     drift_path.write_text(json.dumps(drift_report, indent=2) + "\n", encoding="utf-8")
 
+    reload_result: dict[str, object] | None = None
+    if args.reload_url:
+        headers = {"X-Reload-Token": args.reload_token} if args.reload_token else {}
+        request = Request(f"{args.reload_url.rstrip('/')}/reload", headers=headers, method="POST")
+        with urlopen(request, timeout=30) as response:
+            reload_result = json.loads(response.read().decode("utf-8"))
+
     print(
         json.dumps(
             {
@@ -79,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
                 "scout_errors": errors,
                 "snapshot": args.snapshot,
                 "drift_report": args.drift_report,
+                "kb_reload": reload_result,
             },
             indent=2,
         )

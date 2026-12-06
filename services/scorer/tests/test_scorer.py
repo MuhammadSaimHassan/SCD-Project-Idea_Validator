@@ -1,12 +1,22 @@
 """Unit and API tests for M10 Scoring Model Server (validation, retry, fallback)."""
 
 import json
+from pathlib import Path
+from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from services.scorer.src.config import ScorerSettings
 from services.scorer.src.main import create_app
+from services.scorer.src.model import GeminiHostedBackend
 from shared.schemas import DimensionName, EvidenceItem, ScoreRequest
+
+RECORDED_RESPONSES = json.loads(
+    (Path(__file__).parent / "fixtures" / "recorded_model_responses.json").read_text(
+        encoding="utf-8"
+    )
+)
 
 
 class FlakyOnceBackend:
@@ -18,14 +28,9 @@ class FlakyOnceBackend:
     def generate_score_json(self, req: ScoreRequest) -> str:
         self.calls += 1
         if self.calls == 1:
-            return "NOT VALID JSON {{"
-        return json.dumps(
-            {
-                "score": 4.0,
-                "confidence": 0.85,
-                "evidence_ids": [req.evidence[0].evidence_id],
-                "reason": "Recovered on retry",
-            }
+            return str(RECORDED_RESPONSES["invalid_json"])
+        return str(RECORDED_RESPONSES["valid_retry_template"]).replace(
+            "__EVIDENCE_ID__", req.evidence[0].evidence_id
         )
 
 
@@ -33,12 +38,17 @@ class AlwaysBrokenBackend:
     """Always outputs invalid schema / hallucinated evidence_ids."""
 
     def generate_score_json(self, req: ScoreRequest) -> str:
+        return str(RECORDED_RESPONSES["hallucinated_evidence"])
+
+
+class ValidFallbackBackend:
+    def generate_score_json(self, req: ScoreRequest) -> str:
         return json.dumps(
             {
-                "score": 5.0,
-                "confidence": 0.9,
-                "evidence_ids": ["card_fake#c99"],
-                "reason": "Hallucinated id",
+                "score": 3.5,
+                "confidence": 0.8,
+                "evidence_ids": [req.evidence[0].evidence_id],
+                "reason": "Hosted fallback fixture grounded in supplied evidence.",
             }
         )
 
@@ -82,14 +92,15 @@ def test_scorer_retries_once_and_succeeds() -> None:
 def test_scorer_falls_back_to_hosted_after_retry_fails() -> None:
     client = TestClient(
         create_app(
-            ScorerSettings(hosted_llm_model="gemini-2.0-flash"),
+            ScorerSettings(hosted_llm_model="gemini-3.5-flash", hosted_llm_api_key="test-key"),
             primary_backend=AlwaysBrokenBackend(),
+            fallback_backend=ValidFallbackBackend(),
         )
     )
     resp = client.post("/score", json=_sample_req().model_dump(mode="json"))
     assert resp.status_code == 200
     body = resp.json()
-    assert body["model"] == "gemini-2.0-flash"
+    assert body["model"] == "gemini-3.5-flash"
     assert body["evidence_ids"] == ["card_1#c0"]
     metrics = client.get("/metrics").json()
     assert metrics["retries_total"] == 1
@@ -102,3 +113,29 @@ def test_scorer_abstains_without_evidence() -> None:
     assert resp.status_code == 200
     assert resp.json()["abstained"] is True
     assert resp.json()["confidence"] == 0.0
+
+
+def test_gemini_backend_requests_json_and_tracks_usage(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, Any] = {}
+
+    class Response:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, Any]:
+            return {
+                "candidates": [{"content": {"parts": [{"text": '{"score": 3}'}]}}],
+                "usageMetadata": {"promptTokenCount": 100, "candidatesTokenCount": 20},
+            }
+
+    def fake_post(url: str, **kwargs: Any) -> Response:
+        captured["url"] = url
+        captured.update(kwargs)
+        return Response()
+
+    monkeypatch.setattr("services.scorer.src.model.httpx.post", fake_post)
+    backend = GeminiHostedBackend("private-test-key", "gemini-3.5-flash")
+    assert backend.generate_score_json(_sample_req()) == '{"score": 3}'
+    assert captured["headers"]["x-goog-api-key"] == "private-test-key"
+    assert captured["json"]["generationConfig"]["responseMimeType"] == "application/json"
+    assert backend.last_cost_usd == 0.000165

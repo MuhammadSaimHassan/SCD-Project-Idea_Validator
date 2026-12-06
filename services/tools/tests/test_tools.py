@@ -130,6 +130,32 @@ def test_rate_limit_and_cache_behavior() -> None:
         assert fetcher.blocked_domains == 1
 
 
+def test_upstream_timeout_retries_then_propagates() -> None:
+    robots = RobotsCache("CS4032-IdeaValidator-Bot/1.0")
+    robots.set_rules("https://hn.algolia.com", "User-agent: *\nAllow: /\n")
+    calls = 0
+
+    def timeout(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise httpx.ReadTimeout("upstream timed out")
+
+    fetcher = ToolFetcher(
+        ToolsSettings(
+            allowed_domains=["hn.algolia.com"],
+            max_retries=1,
+            request_timeout_seconds=0.01,
+        ),
+        http_client=httpx.Client(transport=httpx.MockTransport(timeout)),
+        robots_cache=robots,
+    )
+
+    with pytest.raises(httpx.ReadTimeout):
+        fetcher.fetch(FetchRequest(source="hn", url="https://hn.algolia.com/api/v1/search"))
+
+    assert calls == 2
+
+
 def test_per_run_page_budget_blocks_fetches_after_limit() -> None:
     robots = RobotsCache("CS4032-IdeaValidator-Bot/1.0")
     robots.set_rules("https://hn.algolia.com", "User-agent: *\nAllow: /\n")
@@ -138,6 +164,7 @@ def test_per_run_page_budget_blocks_fetches_after_limit() -> None:
             allowed_domains=["hn.algolia.com"],
             per_domain_rpm=30,
             max_pages_per_run=1,
+            agentops_url="",
         ),
         http_client=httpx.Client(
             transport=httpx.MockTransport(lambda req: httpx.Response(200, text="ok"))

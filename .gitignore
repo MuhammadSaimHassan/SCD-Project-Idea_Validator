@@ -28,8 +28,12 @@ services/ui/.vite/
 *.tsbuildinfo
 
 # Data, Models, Volumes & Artifacts
-/data/
+/data/*
+!/data/snapshot/
+/data/snapshot/*
+!/data/snapshot/cards.jsonl
 models/
+artifacts/
 *.db
 *.sqlite
 *.sqlite3
@@ -39,7 +43,11 @@ models/
 traces/*.jsonl
 eval/results/*.json
 !eval/results/.gitkeep
+!eval/results/finetune_comparison.json
+!eval/results/retrieval_full_snapshot.json
+!eval/results/ingestion_repeatability.json
 !eval/results/verdict_tuning.json
+!eval/results/verdict_tuning_kubernetes.json
 !eval/results/drift_report.json
 
 # OS & Editors

@@ -1,0 +1,270 @@
+Started by user unknown or anonymous
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/Idea-Validator
+[Pipeline] {
+[Pipeline] ws
+Running in /workspace/project
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Toolchain)
+[Pipeline] sh
+[2026-12-06T08:35:57.743Z] + set -e
+[2026-12-06T08:35:57.746Z] + python3 --version
+[2026-12-06T08:35:57.746Z] Python 3.13.5
+[2026-12-06T08:35:57.746Z] + node --version
+[2026-12-06T08:35:58.300Z] v20.19.2
+[2026-12-06T08:35:58.300Z] + npm --version
+[2026-12-06T08:36:02.449Z] 9.2.0
+[2026-12-06T08:36:02.449Z] + docker version
+[2026-12-06T08:36:02.449Z] Client:
+[2026-12-06T08:36:02.449Z]  Version:           26.1.5+dfsg1
+[2026-12-06T08:36:02.449Z]  API version:       1.45
+[2026-12-06T08:36:02.449Z]  Go version:        go1.24.4
+[2026-12-06T08:36:02.449Z]  Git commit:        a72d7cd
+[2026-12-06T08:36:02.450Z]  Built:             Thu Aug 13 05:35:48 2026
+[2026-12-06T08:36:02.450Z]  OS/Arch:           linux/amd64
+[2026-12-06T08:36:02.450Z]  Context:           default
+[2026-12-06T08:36:02.450Z] 
+[2026-12-06T08:36:02.450Z] Server: Docker Desktop 4.100.1 (247138)
+[2026-12-06T08:36:02.450Z]  Engine:
+[2026-12-06T08:36:02.450Z]   Version:          29.9.3
+[2026-12-06T08:36:02.450Z]   API version:      1.56 (minimum version 1.40)
+[2026-12-06T08:36:02.450Z]   Go version:       go1.26.10
+[2026-12-06T08:36:02.450Z]   Git commit:       70efc0e
+[2026-12-06T08:36:02.450Z]   Built:            Tue Nov  3 21:41:42 2026
+[2026-12-06T08:36:02.450Z]   OS/Arch:          linux/amd64
+[2026-12-06T08:36:02.450Z]   Experimental:     false
+[2026-12-06T08:36:02.450Z]  containerd:
+[2026-12-06T08:36:02.450Z]   Version:          v2.4.2
+[2026-12-06T08:36:02.450Z]   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+[2026-12-06T08:36:02.450Z]  runc:
+[2026-12-06T08:36:02.450Z]   Version:          1.5.3
+[2026-12-06T08:36:02.450Z]   GitCommit:        v1.5.3-0-g46365c62
+[2026-12-06T08:36:02.450Z]  docker-init:
+[2026-12-06T08:36:02.450Z]   Version:          0.19.0
+[2026-12-06T08:36:02.450Z]   GitCommit:        de40ad0
+[2026-12-06T08:36:02.450Z] + docker-compose version
+[2026-12-06T08:36:03.372Z] Docker Compose version 2.26.1-4
+[2026-12-06T08:36:03.372Z] + kubectl version --client=true
+[2026-12-06T08:36:03.636Z] Client Version: v1.32.3
+[2026-12-06T08:36:03.637Z] Kustomize Version: v5.5.0
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Python lint and tests)
+[Pipeline] sh
+[2026-12-06T08:36:04.261Z] + set -e
+[2026-12-06T08:36:04.262Z] + mkdir -p build-reports
+[2026-12-06T08:36:04.262Z] + python3 -m venv /var/jenkins_home/venvs/idea-validator-29
+[2026-12-06T08:36:14.170Z] + /var/jenkins_home/venvs/idea-validator-29/bin/python -m pip install --disable-pip-version-check -r requirements-dev.txt
+[2026-12-06T08:36:17.432Z] Collecting fastapi==0.141.1 (from -r requirements-dev.txt (line 1))
+[2026-12-06T08:36:17.432Z]   Using cached fastapi-0.141.1-py3-none-any.whl.metadata (27 kB)
+[2026-12-06T08:36:17.432Z] Collecting uvicorn==0.54.0 (from -r requirements-dev.txt (line 2))
+[2026-12-06T08:36:17.432Z]   Using cached uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+[2026-12-06T08:36:18.348Z] Collecting pydantic==2.13.5 (from -r requirements-dev.txt (line 3))
+[2026-12-06T08:36:18.348Z]   Using cached pydantic-2.13.5-py3-none-any.whl.metadata (110 kB)
+[2026-12-06T08:36:18.602Z] Collecting pydantic-settings==2.15.0 (from -r requirements-dev.txt (line 4))
+[2026-12-06T08:36:18.602Z]   Using cached pydantic_settings-2.15.0-py3-none-any.whl.metadata (3.9 kB)
+[2026-12-06T08:36:19.163Z] Collecting PyYAML==6.0.3 (from -r requirements-dev.txt (line 5))
+[2026-12-06T08:36:19.163Z]   Using cached pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+[2026-12-06T08:36:20.088Z] Collecting httpx==0.28.1 (from -r requirements-dev.txt (line 6))
+[2026-12-06T08:36:20.088Z]   Using cached httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+[2026-12-06T08:36:24.240Z] Collecting SQLAlchemy==2.1.1 (from -r requirements-dev.txt (line 7))
+[2026-12-06T08:36:24.240Z]   Using cached sqlalchemy-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+[2026-12-06T08:36:24.240Z] Collecting alembic==1.20.0 (from -r requirements-dev.txt (line 8))
+[2026-12-06T08:36:24.240Z]   Using cached alembic-1.20.0-py3-none-any.whl.metadata (7.3 kB)
+[2026-12-06T08:36:24.240Z] Collecting psycopg==3.3.6 (from -r requirements-dev.txt (line 9))
+[2026-12-06T08:36:24.240Z]   Using cached psycopg-3.3.6-py3-none-any.whl.metadata (4.4 kB)
+[2026-12-06T08:36:25.596Z] Collecting psycopg-binary==3.3.6 (from -r requirements-dev.txt (line 10))
+[2026-12-06T08:36:25.596Z]   Using cached psycopg_binary-3.3.6-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+[2026-12-06T08:36:25.850Z] Collecting redis==8.1.0 (from -r requirements-dev.txt (line 11))
+[2026-12-06T08:36:25.850Z]   Using cached redis-8.1.0-py3-none-any.whl.metadata (16 kB)
+[2026-12-06T08:36:26.409Z] Collecting pytest==9.1.1 (from -r requirements-dev.txt (line 12))
+[2026-12-06T08:36:26.409Z]   Using cached pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+[2026-12-06T08:36:29.654Z] Collecting ruff==0.16.9 (from -r requirements-dev.txt (line 13))
+[2026-12-06T08:36:29.654Z]   Using cached ruff-0.16.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+[2026-12-06T08:36:30.573Z] Collecting mypy==2.3.1 (from -r requirements-dev.txt (line 14))
+[2026-12-06T08:36:30.573Z]   Using cached mypy-2.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+[2026-12-06T08:36:31.130Z] Collecting types-PyYAML==6.0.12.20250915 (from -r requirements-dev.txt (line 15))
+[2026-12-06T08:36:31.130Z]   Using cached types_pyyaml-6.0.12.20250915-py3-none-any.whl.metadata (1.7 kB)
+[2026-12-06T08:36:31.384Z] Collecting starlette>=0.46.0 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:36:31.384Z]   Using cached starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+[2026-12-06T08:36:31.940Z] Collecting typing-extensions>=4.8.0 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:36:31.940Z]   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+[2026-12-06T08:36:32.196Z] Collecting typing-inspection>=0.4.2 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:36:32.196Z]   Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+[2026-12-06T08:36:32.449Z] Collecting annotated-doc>=0.0.2 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:36:32.449Z]   Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+[2026-12-06T08:36:32.704Z] Collecting click>=7.0 (from uvicorn==0.54.0->-r requirements-dev.txt (line 2))
+[2026-12-06T08:36:32.704Z]   Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+[2026-12-06T08:36:32.957Z] Collecting h11>=0.8 (from uvicorn==0.54.0->-r requirements-dev.txt (line 2))
+[2026-12-06T08:36:32.957Z]   Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+[2026-12-06T08:36:33.211Z] Collecting annotated-types>=0.6.0 (from pydantic==2.13.5->-r requirements-dev.txt (line 3))
+[2026-12-06T08:36:33.212Z]   Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+[2026-12-06T08:36:39.719Z] Collecting pydantic-core==2.46.5 (from pydantic==2.13.5->-r requirements-dev.txt (line 3))
+[2026-12-06T08:36:39.719Z]   Using cached pydantic_core-2.46.5-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.6 kB)
+[2026-12-06T08:36:39.720Z] Collecting python-dotenv>=0.21.0 (from pydantic-settings==2.15.0->-r requirements-dev.txt (line 4))
+[2026-12-06T08:36:39.720Z]   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+[2026-12-06T08:36:40.277Z] Collecting anyio (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:36:40.277Z]   Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+[2026-12-06T08:36:40.531Z] Collecting certifi (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:36:40.531Z]   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+[2026-12-06T08:36:41.089Z] Collecting httpcore==1.* (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:36:41.089Z]   Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+[2026-12-06T08:36:41.645Z] Collecting idna (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:36:41.645Z]   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+[2026-12-06T08:36:41.899Z] Collecting Mako (from alembic==1.20.0->-r requirements-dev.txt (line 8))
+[2026-12-06T08:36:41.899Z]   Using cached mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+[2026-12-06T08:36:42.153Z] Collecting iniconfig>=1.0.1 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:36:42.153Z]   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[2026-12-06T08:36:42.407Z] Collecting packaging>=22 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:36:42.407Z]   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[2026-12-06T08:36:42.661Z] Collecting pluggy<2,>=1.5 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:36:42.661Z]   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[2026-12-06T08:36:43.583Z] Collecting pygments>=2.7.2 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:36:43.583Z]   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+[2026-12-06T08:36:43.838Z] Collecting mypy_extensions>=1.0.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:36:43.838Z]   Using cached mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+[2026-12-06T08:36:44.093Z] Collecting pathspec>=1.0.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:36:44.093Z]   Using cached pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+[2026-12-06T08:36:45.451Z] Collecting librt>=0.13.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:36:45.452Z]   Using cached librt-0.17.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (1.3 kB)
+[2026-12-06T08:36:46.008Z] Collecting ast-serialize<1.0.0,>=0.6.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:36:46.008Z]   Using cached ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (1.4 kB)
+[2026-12-06T08:36:46.565Z] Collecting MarkupSafe>=2.0 (from Mako->alembic==1.20.0->-r requirements-dev.txt (line 8))
+[2026-12-06T08:36:46.565Z]   Using cached markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+[2026-12-06T08:36:46.819Z] Using cached fastapi-0.141.1-py3-none-any.whl (131 kB)
+[2026-12-06T08:36:46.819Z] Using cached uvicorn-0.54.0-py3-none-any.whl (87 kB)
+[2026-12-06T08:36:46.819Z] Using cached pydantic-2.13.5-py3-none-any.whl (472 kB)
+[2026-12-06T08:36:46.819Z] Using cached pydantic_settings-2.15.0-py3-none-any.whl (69 kB)
+[2026-12-06T08:36:46.819Z] Using cached pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (801 kB)
+[2026-12-06T08:36:46.819Z] Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
+[2026-12-06T08:36:46.819Z] Using cached sqlalchemy-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.6 MB)
+[2026-12-06T08:36:46.819Z] Using cached alembic-1.20.0-py3-none-any.whl (268 kB)
+[2026-12-06T08:36:46.819Z] Using cached psycopg-3.3.6-py3-none-any.whl (215 kB)
+[2026-12-06T08:36:46.819Z] Using cached psycopg_binary-3.3.6-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.2 MB)
+[2026-12-06T08:36:47.085Z] Using cached redis-8.1.0-py3-none-any.whl (560 kB)
+[2026-12-06T08:36:47.085Z] Using cached pytest-9.1.1-py3-none-any.whl (386 kB)
+[2026-12-06T08:36:47.085Z] Using cached ruff-0.16.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.4 MB)
+[2026-12-06T08:36:47.085Z] Using cached mypy-2.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (15.2 MB)
+[2026-12-06T08:36:47.642Z] Using cached types_pyyaml-6.0.12.20250915-py3-none-any.whl (20 kB)
+[2026-12-06T08:36:47.642Z] Using cached pydantic_core-2.46.5-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+[2026-12-06T08:36:47.642Z] Using cached ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.3 MB)
+[2026-12-06T08:36:47.642Z] Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+[2026-12-06T08:36:47.642Z] Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+[2026-12-06T08:36:47.642Z] Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+[2026-12-06T08:36:47.642Z] Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+[2026-12-06T08:36:47.642Z] Using cached click-8.5.1-py3-none-any.whl (126 kB)
+[2026-12-06T08:36:47.642Z] Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+[2026-12-06T08:36:47.642Z] Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[2026-12-06T08:36:47.642Z] Using cached librt-0.17.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (622 kB)
+[2026-12-06T08:36:47.642Z] Using cached mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+[2026-12-06T08:36:47.642Z] Using cached packaging-26.4-py3-none-any.whl (140 kB)
+[2026-12-06T08:36:47.642Z] Using cached pathspec-1.1.1-py3-none-any.whl (57 kB)
+[2026-12-06T08:36:47.642Z] Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+[2026-12-06T08:36:47.642Z] Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+[2026-12-06T08:36:47.642Z] Using cached starlette-1.10.0-py3-none-any.whl (80 kB)
+[2026-12-06T08:36:47.642Z] Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+[2026-12-06T08:36:47.642Z] Using cached idna-3.21-py3-none-any.whl (69 kB)
+[2026-12-06T08:36:47.642Z] Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+[2026-12-06T08:36:47.642Z] Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+[2026-12-06T08:36:47.900Z] Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+[2026-12-06T08:36:47.900Z] Using cached mako-1.4.3-py3-none-any.whl (80 kB)
+[2026-12-06T08:36:47.900Z] Using cached markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+[2026-12-06T08:36:49.253Z] Installing collected packages: typing-extensions, types-PyYAML, ruff, redis, PyYAML, python-dotenv, pygments, psycopg-binary, psycopg, pluggy, pathspec, packaging, mypy_extensions, MarkupSafe, iniconfig, idna, h11, click, certifi, ast-serialize, annotated-types, annotated-doc, uvicorn, typing-inspection, SQLAlchemy, pytest, pydantic-core, Mako, librt, httpcore, anyio, starlette, pydantic, mypy, httpx, alembic, pydantic-settings, fastapi
+[2026-12-06T08:37:27.867Z] 
+[2026-12-06T08:37:27.868Z] Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 PyYAML-6.0.3 SQLAlchemy-2.1.1 alembic-1.20.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 ast-serialize-0.13.1 certifi-2026.11.20 click-8.5.1 fastapi-0.141.1 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.21 iniconfig-2.3.1 librt-0.17.0 mypy-2.3.1 mypy_extensions-1.2.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 psycopg-3.3.6 psycopg-binary-3.3.6 pydantic-2.13.5 pydantic-core-2.46.5 pydantic-settings-2.15.0 pygments-2.21.0 pytest-9.1.1 python-dotenv-1.2.4 redis-8.1.0 ruff-0.16.9 starlette-1.10.0 types-PyYAML-6.0.12.20250915 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.54.0
+[2026-12-06T08:37:28.426Z] + /var/jenkins_home/venvs/idea-validator-29/bin/ruff check .
+[2026-12-06T08:37:28.986Z] invalid-syntax: Expected `,`, found identifier
+[2026-12-06T08:37:28.986Z]    --> jobs/finetune/src/train_qlora.py:136:9
+[2026-12-06T08:37:28.986Z]     |
+[2026-12-06T08:37:28.986Z] 134 |         save_strategy="epoch",
+[2026-12-06T08:37:28.986Z] 135 |         fp16=True
+[2026-12-06T08:37:28.986Z] 136 |         report_to="none",
+[2026-12-06T08:37:28.986Z]     |         ^^^^^^^^^
+[2026-12-06T08:37:28.986Z] 137 |     )
+[2026-12-06T08:37:28.986Z]     |
+[2026-12-06T08:37:28.986Z] 
+[2026-12-06T08:37:28.986Z] Found 1 error.
+Post stage
+[Pipeline] junit
+[2026-12-06T08:37:29.145Z] Recording test results
+[2026-12-06T08:37:29.291Z] [Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (UI tests)
+Stage "UI tests" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Manifest validation)
+Stage "Manifest validation" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Compose build and smoke)
+Stage "Compose build and smoke" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Prepare release tags)
+Stage "Prepare release tags" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Tag and push release images)
+Stage "Tag and push release images" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+Stage "Deploy to Kubernetes" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Kubernetes smoke test)
+Stage "Kubernetes smoke test" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Nightly verdict evaluation)
+Stage "Nightly verdict evaluation" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Intentional failure demonstration)
+Stage "Intentional failure demonstration" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+[2026-12-06T08:37:32.452Z] Jenkins pipeline failed; see stage and archived logs
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // ws
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: script returned exit code 1
+Finished: FAILURE

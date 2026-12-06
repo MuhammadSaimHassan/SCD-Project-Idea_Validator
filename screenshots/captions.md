@@ -1,15 +1,15 @@
-# Screenshot Captions Checklist
+﻿# Screenshot Captions Checklist
 
 Save every screenshot into `screenshots/` using the exact filename below and verify its one-line caption before final submission.
 
 | # | File | Status | One-line Caption |
 |---|---|---|---|
-| 1 | `kb_01_card_counts.png` | [ ] | _Card counts per source and total (1,500+ cards across 3+ sources)._ |
-| 2 | `kb_02_retrieval_results.png` | [ ] | _Recall@5 comparison showing vector, keyword, and hybrid search on 20 hand-written queries._ |
+| 1 | `kb_01_card_counts.png` | [x] | _The restored checked-in snapshot contains 1,649 cards from GitHub (550), Hacker News (549), and YC (550), indexed as 3,540 chunks._ |
+| 2 | `kb_02_retrieval_results.png` | [x] | _Full-snapshot evaluation on 22 hand-written queries: Recall@5 1.00 for vector, keyword, and hybrid; hybrid MRR@5 is 1.00._ |
 | 3 | `verdict_01_unit_tests.png` | [ ] | _Passing unit tests for M11 Verdict Engine including gates, sensitivity, and worked example._ |
-| 4 | `ft_01_comparison_table.png` | [ ] | _Comparison of base, fine-tuned, and hosted scoring models on hand-checked test examples._ |
+| 4 | `ft_01_comparison_table.png` | [ ] | _Measured 78-row comparison: fine-tuned Qwen improves slightly over base; hosted Gemini is incomplete because 52 requests returned HTTP 429._ |
 | 5 | `ft_02_training_loss.png` | [ ] | _Training and validation loss curves from QLoRA fine-tuning._ |
-| 6 | `ft_03_failure_case.png` | [ ] | _Example where fine-tuning did not improve scoring, with explanation._ |
+| 6 | `ft_03_failure_case.png` | [ ] | _Observed failure: for feasibility, human score 4.5 and base 5.0, while fine-tuned predicted 0.0 (absolute error 4.5)._ |
 | 7 | `agentops_01_behaviour_tests.png` | [ ] | _Passing recorded-response behaviour tests (invalid JSON, timeout, empty source, poisoned page)._ |
 | 8 | `ui_01_profile.png` | [ ] | _Student profile saved in the web UI (Kubernetes deployment)._ |
 | 9 | `ui_02_discover_results.png` | [ ] | _Discover workflow ranked idea list with verdicts and reasons._ |
@@ -22,8 +22,8 @@ Save every screenshot into `screenshots/` using the exact filename below and ver
 | 16 | `ops_02_dashboard.png` | [ ] | _AgenticOps dashboard tracking cost per verdict, latency, cache hits, fallbacks, approvals, and blocked injections._ |
 | 17 | `ops_03_drift_report.png` | [ ] | _Post-ingestion drift report showing data freshness, niche coverage, and verdict distribution._ |
 | 18 | `ops_04_budget_stop.png` | [ ] | _Run halting at budget threshold and requesting user approval._ |
-| 19 | `tuning_01_before_matrix.png` | [ ] | _Before-tuning verdict confusion matrix on labelled set (with GO-on-NO-GO count)._ |
-| 20 | `tuning_02_after_matrix.png` | [ ] | _After-tuning verdict confusion matrix on labelled set (with GO-on-NO-GO count)._ |
+| 19 | `tuning_01_before_matrix.png` | [x] | _Baseline matrices for 20 train and 10 fresh human-reviewed holdout cases; accuracy and GO-on-NO-GO counts shown._ |
+| 20 | `tuning_02_after_matrix.png` | [x] | _Tuned matrices: holdout accuracy remains 0.10; weights were not promoted despite mechanical eligibility._ |
 | 21 | `git_01_protected_main.png` | [ ] | _GitHub branch protection rules on main requiring PRs, reviews, and status checks._ |
 | 22 | `git_02_pr_required_checks.png` | [ ] | _Pull request showing required GitHub Actions checks and partner review approval._ |
 | 23 | `git_03_merge_conflict_pr.png` | [ ] | _Intentional merge conflict resolved and merged in a pull request._ |

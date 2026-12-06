@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="1.433" timestamp="2026-12-05T02:41:54.097596+00:00" hostname="bb8c4b2ddd7e"><testcase classname="eval.retrieval.test_retrieval_gate" name="test_retrieval_quality_gate" time="0.860" /></testsuite></testsuites>

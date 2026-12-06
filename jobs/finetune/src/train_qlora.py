@@ -5,10 +5,23 @@ Run on a free GPU (Colab T4 or Kaggle P100) after installing:
 """
 
 import argparse
+import json
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+from jobs.finetune.src.annotations import validate_reviewed_labels
+
+
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    return [
+        json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()
+    ]
+
+
+def _chat_text(tokenizer: Any, messages: list[dict[str, str]]) -> str:
+    return str(tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False))
 
 
 def load_finetune_config(path: Path) -> dict[str, Any]:
@@ -25,8 +38,22 @@ def train_qlora(
     output_dir: Path,
 ) -> None:
     """Train LoRA adapter on 4-bit quantized base model and merge adapter."""
+    train_rows = _read_jsonl(train_jsonl)
+    if len(train_rows) < 240 or any(
+        row.get("label_source") != "hosted_model_draft" for row in train_rows
+    ):
+        raise ValueError(
+            "Training requires at least 240 hosted-model draft labels; "
+            "heuristic seed labels are blocked"
+        )
+    reviewed_rows = validate_reviewed_labels(eval_jsonl, minimum=60)
+    train_ideas = {row["idea_id"] for row in train_rows}
+    eval_ideas = {row["idea_id"] for row in reviewed_rows}
+    if train_ideas.intersection(eval_ideas):
+        raise ValueError("Training and human-reviewed evaluation ideas must be disjoint")
+
     import torch  # type: ignore[import-not-found]
-    from datasets import load_dataset  # type: ignore[import-not-found]
+    from datasets import Dataset  # type: ignore[import-not-found]
     from peft import LoraConfig, PeftModel  # type: ignore[import-not-found]
     from transformers import (  # type: ignore[import-not-found]
         AutoModelForCausalLM,
@@ -66,10 +93,32 @@ def train_qlora(
         target_modules=list(lora_cfg["target_modules"]),
     )
 
-    ds = load_dataset(
-        "json",
-        data_files={"train": str(train_jsonl), "validation": str(eval_jsonl)},
-    )
+    eval_records = []
+    for row in reviewed_rows:
+        req = row["score_request"]
+        gold = row["gold"]
+        messages = [
+            {
+                "role": "system",
+                "content": f"Score {row['dimension']} using {req['rubric_version']}. "
+                f"Rubric: {req['rubric_text']}",
+            },
+            {
+                "role": "user",
+                "content": f"IDEA: {req['idea_text']}\nEVIDENCE: "
+                + "\n".join(
+                    f"[{item['evidence_id']}] ({item['source']}) {item['quote']}"
+                    for item in req["evidence"]
+                ),
+            },
+            {"role": "assistant", "content": json.dumps(gold)},
+        ]
+        eval_records.append({"text": _chat_text(tokenizer, messages)})
+    train_records = [{"text": _chat_text(tokenizer, row["messages"])} for row in train_rows]
+    ds = {
+        "train": Dataset.from_list(train_records),
+        "validation": Dataset.from_list(eval_records),
+    }
 
     sft_args = SFTConfig(
         output_dir=str(output_dir / "checkpoints"),
@@ -79,6 +128,8 @@ def train_qlora(
         learning_rate=float(train_cfg["learning_rate"]),
         warmup_ratio=float(train_cfg["warmup_ratio"]),
         eval_strategy=str(train_cfg["eval_strategy"]),
+        dataset_text_field="text",
+        max_length=int(train_cfg.get("max_seq_length", 1024)),
         logging_steps=10,
         save_strategy="epoch",
         fp16=True,
@@ -113,7 +164,7 @@ def train_qlora(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train M10 QLoRA scorer on Colab/Kaggle")
     parser.add_argument("--config", default="jobs/finetune/config.yaml")
-    parser.add_argument("--train", default="jobs/finetune/data/train_messages.jsonl")
+    parser.add_argument("--train", default="jobs/finetune/data/train.jsonl")
     parser.add_argument("--eval", default="jobs/finetune/data/eval_checked.jsonl")
     parser.add_argument("--out", default="artifacts")
     args = parser.parse_args()

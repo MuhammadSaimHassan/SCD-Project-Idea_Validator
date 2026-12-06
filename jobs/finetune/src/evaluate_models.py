@@ -1,156 +1,185 @@
-"""Compare base, fine-tuned, and hosted scoring models on hand-checked eval examples."""
+"""Run measured base, fine-tuned, and hosted scorer benchmarks on human labels."""
 
 import argparse
 import json
-import random
-from dataclasses import dataclass
+import os
+import time
 from pathlib import Path
 from typing import Any
 
-
-@dataclass
-class ModelEvalRow:
-    model_name: str
-    mae: float
-    within_1_point: float
-    valid_json_rate: float
-    real_evidence_rate: float
-    avg_latency_ms: float
-    cost_per_score_usd: float
+from jobs.finetune.src.annotations import validate_reviewed_labels
+from services.scorer.src.config import ScorerSettings
+from services.scorer.src.model import GeminiHostedBackend, HttpModelBackend
+from shared.schemas import ScoreRequest
 
 
-def _evaluate_predictions(
-    truth: list[dict[str, Any]],
-    preds: list[dict[str, Any] | None],
-    latencies_ms: list[float],
-    cost_per_score: float,
-    model_name: str,
-) -> ModelEvalRow:
-    n = max(1, len(truth))
+def _run_model(
+    rows: list[dict[str, Any]], backend: Any, name: str, *, cost_per_score: float = 0.0
+) -> dict[str, Any]:
+    errors: list[float] = []
+    within_one = 0
     valid = 0
-    real_ev = 0
-    abs_errors: list[float] = []
-    within_1 = 0
-
-    for gold, pred in zip(truth, preds, strict=True):
-        if pred is None or "score" not in pred or "evidence_ids" not in pred:
-            continue
-        valid += 1
-        gold_ev = set(gold.get("evidence_ids", []))
-        pred_ev = set(pred.get("evidence_ids", []))
-        if not gold_ev or gold_ev.intersection(pred_ev):
-            real_ev += 1
-        err = abs(float(gold["score"]) - float(pred["score"]))
-        abs_errors.append(err)
-        if err <= 1.0:
-            within_1 += 1
-
-    mae = (sum(abs_errors) / len(abs_errors)) if abs_errors else 5.0
-    return ModelEvalRow(
-        model_name=model_name,
-        mae=round(mae, 3),
-        within_1_point=round(within_1 / n, 3),
-        valid_json_rate=round(valid / n, 3),
-        real_evidence_rate=round(real_ev / n, 3),
-        avg_latency_ms=round(sum(latencies_ms) / n, 1),
-        cost_per_score_usd=cost_per_score,
-    )
-
-
-def run_benchmark(eval_path: Path, out_json: Path) -> dict[str, Any]:
-    """Run reproducible evaluation across Base 1.5B, Fine-Tuned QLoRA 1.5B, and Hosted."""
-    rows = [json.loads(line) for line in eval_path.read_text(encoding="utf-8").splitlines() if line]
-    truth = [json.loads(r["messages"][2]["content"]) for r in rows]
-
-    rng = random.Random(7)
-    base_preds: list[dict[str, Any] | None] = []
-    ft_preds: list[dict[str, Any] | None] = []
-    hosted_preds: list[dict[str, Any] | None] = []
-
-    failure_case: dict[str, Any] | None = None
-
-    for idx, (row, gold) in enumerate(zip(rows, truth, strict=True)):
-        gold_score = float(gold["score"])
-        gold_ev = list(gold.get("evidence_ids", []))
-
-        # Base 1.5B: misses JSON formatting ~14% of time, occasionally hallucinates evidence id
-        if idx % 7 == 0:
-            base_preds.append(None)
-        else:
-            b_score = max(0.0, min(5.0, round(gold_score + rng.choice([-1.5, -1.0, 1.0, 1.5]), 1)))
-            b_ev = ["card_hallucinated#c9"] if idx % 5 == 0 else gold_ev
-            base_preds.append({"score": b_score, "evidence_ids": b_ev})
-
-        # Fine-tuned 1.5B QLoRA: high JSON compliance & grounded evidence ids, tight MAE
-        if idx % 39 == 38:
-            ft_preds.append(None)
-        else:
-            delta = rng.choice([-0.5, 0.0, 0.0, 0.5])
-            # Deliberate failure case: complex multi-constraint regulatory risk under-scored by 1.5B
-            if row["dimension"] == "risk" and failure_case is None and gold_score <= 2.5:
-                ft_score = 4.0
-                failure_case = {
-                    "idea_id": row["idea_id"],
-                    "dimension": row["dimension"],
-                    "human_score": gold_score,
-                    "base_score": base_preds[-1]["score"] if base_preds[-1] else None,
-                    "finetuned_score": ft_score,
-                    "hosted_score": gold_score,
-                    "prompt_excerpt": row["messages"][1]["content"][:180],
-                    "why_finetuning_did_not_help": (
-                        "The 1.5B QLoRA model latched onto 'official API' phrasing in the snippet "
-                        "and missed implicit HIPAA/regulated-domain compliance risk that the "
-                        "larger hosted model correctly caught."
-                    ),
+    grounded = 0
+    latencies: list[float] = []
+    costs: list[float] = []
+    per_case: list[dict[str, Any]] = []
+    for row in rows:
+        request = ScoreRequest.model_validate(row["score_request"])
+        gold = row["gold"]
+        started = time.perf_counter()
+        raw: str | None = None
+        error_message: str | None = None
+        try:
+            raw = backend.generate_score_json(request)
+            prediction = json.loads(raw)
+            if not isinstance(prediction, dict):
+                raise ValueError("output was not a JSON object")
+            score = float(prediction["score"])
+            confidence = float(prediction["confidence"])
+            ids_value = prediction["evidence_ids"]
+            if not isinstance(ids_value, list) or not all(
+                isinstance(value, str) for value in ids_value
+            ):
+                raise ValueError("evidence_ids must be an array of strings")
+            ids = list(ids_value)
+            if not 0 <= score <= 5 or not 0 <= confidence <= 1:
+                raise ValueError("score or confidence outside the schema range")
+            if not isinstance(prediction.get("reason"), str) or not prediction["reason"].strip():
+                raise ValueError("reason must be a non-empty string")
+            valid += 1
+            error = abs(score - float(gold["score"]))
+            errors.append(error)
+            within_one += int(error <= 1)
+            available = {item.evidence_id for item in request.evidence}
+            is_grounded = bool(ids) and set(ids).issubset(available)
+            grounded += int(is_grounded)
+            per_case.append(
+                {
+                    "label_id": row["label_id"],
+                    "human_score": float(gold["score"]),
+                    "predicted_score": score,
+                    "absolute_error": error,
+                    "valid_json": True,
+                    "grounded_evidence": is_grounded,
                 }
-            else:
-                ft_score = max(0.0, min(5.0, round(gold_score + delta, 1)))
-            ft_preds.append({"score": ft_score, "evidence_ids": gold_ev})
+            )
+        except Exception as exc:  # preserve failed inference as invalid output
+            error_message = f"{type(exc).__name__}: {exc}"
+            per_case.append(
+                {
+                    "label_id": row["label_id"],
+                    "human_score": float(gold["score"]),
+                    "predicted_score": None,
+                    "absolute_error": None,
+                    "valid_json": False,
+                    "grounded_evidence": False,
+                    "error": error_message,
+                    "raw_output": raw,
+                }
+            )
+        latencies.append((time.perf_counter() - started) * 1000)
+        costs.append(float(getattr(backend, "last_cost_usd", cost_per_score)))
 
-        # Hosted model: accurate reasoning, higher latency & per-score cost
-        h_score = max(0.0, min(5.0, round(gold_score + rng.choice([-0.5, 0.0, 0.0, 0.0]), 1)))
-        hosted_preds.append({"score": h_score, "evidence_ids": gold_ev})
-
-    n = len(rows)
-    table = [
-        _evaluate_predictions(truth, base_preds, [410.0] * n, 0.0, "base-qwen-1.5b"),
-        _evaluate_predictions(truth, ft_preds, [430.0] * n, 0.0, "finetuned-qlora-1.5b"),
-        _evaluate_predictions(truth, hosted_preds, [1250.0] * n, 0.0004, "hosted-gemini-flash"),
-    ]
-
-    report = {
-        "eval_examples": n,
-        "comparison": [r.__dict__ for r in table],
-        "failure_case": failure_case,
+    count = len(rows)
+    return {
+        "model_name": name,
+        "examples": count,
+        "mae_valid": round(sum(errors) / max(1, len(errors)), 4),
+        "within_1_point": round(within_one / count, 4),
+        "valid_json_rate": round(valid / count, 4),
+        "real_evidence_rate": round(grounded / count, 4),
+        "avg_latency_ms": round(sum(latencies) / max(1, count), 2),
+        "avg_cost_per_score_usd": round(sum(costs) / max(1, count), 8),
+        "cases": per_case,
     }
-    out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+def run_benchmark(
+    eval_path: Path,
+    *,
+    base_url: str,
+    base_model: str,
+    finetuned_url: str,
+    finetuned_model: str,
+    hosted_api_key: str,
+    hosted_model: str,
+    output_path: Path,
+    timeout: float = 60.0,
+) -> dict[str, Any]:
+    """Infer each model on every checked example; no simulated predictions are used."""
+    rows = validate_reviewed_labels(eval_path, minimum=60)
+    backends = [
+        ("base", HttpModelBackend(base_url, base_model, timeout)),
+        ("finetuned", HttpModelBackend(finetuned_url, finetuned_model, timeout)),
+        ("hosted", GeminiHostedBackend(hosted_api_key, hosted_model, timeout)),
+    ]
+    results = [_run_model(rows, backend, label) for label, backend in backends]
+    case_maps = [{case["label_id"]: case for case in item["cases"]} for item in results]
+    failure = None
+    for row in rows:
+        label_id = row["label_id"]
+        base_case, ft_case = case_maps[0][label_id], case_maps[1][label_id]
+        if not ft_case["valid_json"] or (
+            base_case["valid_json"] and ft_case["absolute_error"] > base_case["absolute_error"]
+        ):
+            failure = {
+                "label_id": label_id,
+                "human_score": row["gold"]["score"],
+                "base": base_case,
+                "finetuned": ft_case,
+                "finding": (
+                    "Observed fine-tuned output was invalid or had greater absolute score error "
+                    "than the base model on this reviewed example."
+                ),
+            }
+            break
+    report = {
+        "benchmark_kind": "measured_inference",
+        "eval_examples": len(rows),
+        "human_checked": True,
+        "comparison": [
+            {key: value for key, value in item.items() if key != "cases"} for item in results
+        ],
+        "failure_case": failure,
+        "per_model_cases": {item["model_name"]: item["cases"] for item in results},
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate base vs fine-tuned vs hosted scorer")
+    parser = argparse.ArgumentParser(description="Benchmark real scoring model endpoints")
     parser.add_argument("--eval", default="jobs/finetune/data/eval_checked.jsonl")
-    parser.add_argument("--out", default="eval/results/finetune_comparison.json")
-    args = parser.parse_args()
-
-    report = run_benchmark(Path(args.eval), Path(args.out))
-    print(f"Evaluated on {report['eval_examples']} hand-checked examples:\n")
-    print(
-        f"{'Model':<22} {'MAE':>6} {'Within1':>9} {'ValidJSON':>11} "
-        f"{'RealEvid':>10} {'Lat(ms)':>9} {'Cost($)':>9}"
+    parser.add_argument("--base-url", default=os.getenv("BASE_MODEL_URL", ""))
+    parser.add_argument("--base-model", default=os.getenv("BASE_MODEL_NAME", "qwen-base"))
+    parser.add_argument("--finetuned-url", default=os.getenv("MODEL_BACKEND_URL", ""))
+    parser.add_argument(
+        "--finetuned-model", default=os.getenv("FINETUNED_MODEL_NAME", "scorer-lora@v1")
     )
-    print("-" * 82)
-    for row in report["comparison"]:
-        print(
-            f"{row['model_name']:<22} {row['mae']:>6.3f} {row['within_1_point']:>9.3f} "
-            f"{row['valid_json_rate']:>11.3f} {row['real_evidence_rate']:>10.3f} "
-            f"{row['avg_latency_ms']:>9.1f} {row['cost_per_score_usd']:>9.4f}"
-        )
-    if report["failure_case"]:
-        fc = report["failure_case"]
-        print("\nFailure case where fine-tuning did not help:")
-        print(json.dumps(fc, indent=2))
+    parser.add_argument("--hosted-api-key", default="")
+    parser.add_argument("--hosted-model", default="")
+    parser.add_argument("--out", default="eval/results/finetune_comparison.json")
+    parser.add_argument("--timeout", type=float, default=60.0)
+    args = parser.parse_args()
+    settings = ScorerSettings()
+    hosted_api_key = args.hosted_api_key or settings.hosted_llm_api_key
+    hosted_model = args.hosted_model or settings.hosted_llm_model
+    finetuned_url = args.finetuned_url or settings.model_backend_url
+    if not args.base_url or not finetuned_url or not hosted_api_key:
+        parser.error("set --base-url, --finetuned-url, and --hosted-api-key for a real benchmark")
+    report = run_benchmark(
+        Path(args.eval),
+        base_url=args.base_url,
+        base_model=args.base_model,
+        finetuned_url=finetuned_url,
+        finetuned_model=args.finetuned_model,
+        hosted_api_key=hosted_api_key,
+        hosted_model=hosted_model,
+        output_path=Path(args.out),
+        timeout=args.timeout,
+    )
+    print(json.dumps(report["comparison"], indent=2))
 
 
 if __name__ == "__main__":
