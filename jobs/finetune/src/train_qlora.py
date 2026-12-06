@@ -132,7 +132,7 @@ def train_qlora(
         max_length=int(train_cfg.get("max_seq_length", 1024)),
         logging_steps=10,
         save_strategy="epoch",
-        fp16=True
+        fp16=True,
         report_to="none",
     )
 
