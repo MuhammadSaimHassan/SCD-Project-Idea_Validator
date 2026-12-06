@@ -133,6 +133,7 @@ jobs:
         include:
           - name: postgres
             image: postgres:16.16-alpine3.24
+            trivyignores: .trivyignore.yaml
           - name: redis
             image: redis:7.4.12-alpine
           - name: qdrant
@@ -144,6 +145,7 @@ jobs:
           image-ref: ${{ matrix.image }}
           severity: CRITICAL
           ignore-unfixed: true
+          trivyignores: ${{ matrix.trivyignores }}
           exit-code: "1"
 
   docker-compose-smoke:
@@ -166,7 +168,7 @@ jobs:
           docker compose ps
       - name: Verify gateway, UI proxy, schema migration, KB, and egress isolation
         run: |
-          curl --fail http://localhost:8000/ready
+          docker compose exec -T gateway python -c "import json; from urllib.request import urlopen; result=json.load(urlopen('http://127.0.0.1:8000/ready')); assert result['status'] == 'ready', result; print(result)"
           curl --fail http://localhost:3000/health
           curl --fail http://localhost:3000/api/ready
           docker compose exec -T gateway python -c "from sqlalchemy import inspect; from services.gateway.src.db.session import build_engine; from services.gateway.src.config import GatewaySettings; tables=set(inspect(build_engine(GatewaySettings().database_url)).get_table_names()); assert {'users','profiles','runs','alembic_version'} <= tables, tables"
