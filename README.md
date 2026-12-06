@@ -109,9 +109,9 @@ k3d cluster with the bundled Traefik ingress and forward host port 8080:
 ```powershell
 k3d cluster create idea-validator --agents 1 -p "8080:80@loadbalancer"
 docker pull busybox:1.36
-docker pull postgres:16.4-alpine
-docker pull redis:7.4.1-alpine
-k3d image import busybox:1.36 postgres:16.4-alpine redis:7.4.1-alpine -c idea-validator
+docker pull postgres:16.16-alpine3.24
+docker pull redis:7.4.12-alpine
+k3d image import busybox:1.36 postgres:16.16-alpine3.24 redis:7.4.12-alpine -c idea-validator
 kubectl apply -f k8s/namespace.yaml
 kubectl apply -f k8s/storage.yaml -n idea-validator
 kubectl apply -f k8s/snapshot-loader.yaml

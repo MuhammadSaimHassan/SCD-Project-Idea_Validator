@@ -92,7 +92,7 @@ jobs:
             --tag idea-validator/${{ matrix.name }}:${{ github.sha }} \
             .
       - name: Scan service image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
         with:
           image-ref: idea-validator/${{ matrix.name }}:${{ github.sha }}
           severity: CRITICAL
@@ -118,7 +118,7 @@ jobs:
             --tag idea-validator/ui:${{ github.sha }} \
             .
       - name: Scan UI image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
         with:
           image-ref: idea-validator/ui:${{ github.sha }}
           severity: CRITICAL
@@ -132,18 +132,21 @@ jobs:
       matrix:
         include:
           - name: postgres
-            image: postgres:16.4-alpine
+            image: postgres:16.16-alpine3.24
+            trivyignores: .trivyignore.yaml
           - name: redis
-            image: redis:7.4.1-alpine
+            image: redis:7.4.12-alpine
           - name: qdrant
-            image: qdrant/qdrant:v1.14.1
+            image: qdrant/qdrant:v1.20.3
     steps:
+      - uses: actions/checkout@v4
       - name: Scan runtime image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
         with:
           image-ref: ${{ matrix.image }}
           severity: CRITICAL
           ignore-unfixed: true
+          trivyignores: ${{ matrix.trivyignores }}
           exit-code: "1"
 
   docker-compose-smoke:
@@ -166,7 +169,7 @@ jobs:
           docker compose ps
       - name: Verify gateway, UI proxy, schema migration, KB, and egress isolation
         run: |
-          curl --fail http://localhost:8000/ready
+          docker compose exec -T gateway python -c "import json; from urllib.request import urlopen; result=json.load(urlopen('http://127.0.0.1:8000/ready')); assert result['status'] == 'ready', result; print(result)"
           curl --fail http://localhost:3000/health
           curl --fail http://localhost:3000/api/ready
           docker compose exec -T gateway python -c "from sqlalchemy import inspect; from services.gateway.src.db.session import build_engine; from services.gateway.src.config import GatewaySettings; tables=set(inspect(build_engine(GatewaySettings().database_url)).get_table_names()); assert {'users','profiles','runs','alembic_version'} <= tables, tables"
@@ -191,7 +194,10 @@ jobs:
       - name: Render Kustomize resources
         run: |
           kubectl kustomize k8s > "$RUNNER_TEMP/idea-validator-k8s.yaml"
-          cat k8s/snapshot-loader.yaml k8s/evaluation-loader.yaml k8s/qdrant.yaml >> "$RUNNER_TEMP/idea-validator-k8s.yaml"
+          for manifest in k8s/snapshot-loader.yaml k8s/evaluation-loader.yaml k8s/qdrant.yaml; do
+            printf '\n---\n' >> "$RUNNER_TEMP/idea-validator-k8s.yaml"
+            cat "$manifest" >> "$RUNNER_TEMP/idea-validator-k8s.yaml"
+          done
       - name: Validate Kubernetes resource schemas
         run: |
           docker run --rm \

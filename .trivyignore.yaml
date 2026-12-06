@@ -1,0 +1,9 @@
+vulnerabilities:
+  - id: CVE-2025-68121
+    purls:
+      - "pkg:golang/stdlib@v1.24.6"
+    expired_at: 2027-06-06
+    statement: >-
+      The finding is from the Go standard library embedded in the upstream Postgres gosu utility.
+      This CVE concerns TLS session resumption; gosu only switches users and execs processes and
+      does not establish TLS sessions. Reassess when the upstream image updates gosu.
