@@ -26,7 +26,7 @@ x-common-environment: &common-environment
 
 services:
   postgres:
-    image: postgres:16.4-alpine
+    image: postgres:16.16-alpine3.24
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-idea_validator}
       POSTGRES_USER: ${POSTGRES_USER:-idea_user}
@@ -43,7 +43,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:7.4.1-alpine
+    image: redis:7.4.12-alpine
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis-data:/data
@@ -57,7 +57,7 @@ services:
     restart: unless-stopped
 
   qdrant:
-    image: qdrant/qdrant:v1.14.1
+    image: qdrant/qdrant:v1.20.3
     profiles:
       - vector-store
     volumes:
@@ -167,7 +167,7 @@ services:
       REQUIRE_SNAPSHOT: "true"
       VECTOR_STORE_URL: ${VECTOR_STORE_URL:-}
     volumes:
-      - ./data:/app/data:ro
+      - ./data/snapshot:/app/data/snapshot:ro
 
   analyst:
     <<: *service-defaults
@@ -195,7 +195,7 @@ services:
       VERDICT_URL: http://verdict:8000
       CRITIC_URL: http://critic:8000
     volumes:
-      - ./data:/app/data:ro
+      - ./data/snapshot:/app/data/snapshot:ro
       - agentops-traces:/app/data/traces
     depends_on:
       kb:
