@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+  <title id="title">Idea Validator system architecture</title>
+  <desc id="desc">Browser requests pass through the UI and gateway to the orchestrator, which coordinates research, knowledge retrieval, idea agents, scoring, verdict, critic, and AgenticOps services. PostgreSQL, Redis, Qdrant, and the knowledge snapshot provide storage. Only the tools service has internet egress.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker>
+    <marker id="telemetry" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#16a085"/></marker>
+    <style>
+      .title{font:700 26px Arial,sans-serif;fill:#0f172a}.group{font:700 16px Arial,sans-serif;fill:#334155}
+      .box{fill:#f8fafc;stroke:#64748b;stroke-width:2;rx:12}.core{fill:#e0f2fe;stroke:#0284c7;stroke-width:2;rx:12}
+      .data{fill:#f1f5f9;stroke:#475569;stroke-width:2;rx:12}.ops{fill:#ecfdf5;stroke:#16a085;stroke-width:2;rx:12}
+      .label{font:700 16px Arial,sans-serif;fill:#0f172a;text-anchor:middle}.sub{font:13px Arial,sans-serif;fill:#334155;text-anchor:middle}
+      .edge{stroke:#334155;stroke-width:2.5;fill:none;marker-end:url(#arrow)}.tel{stroke:#16a085;stroke-width:2.5;stroke-dasharray:7 6;fill:none;marker-end:url(#telemetry)}
+      .note{font:13px Arial,sans-serif;fill:#475569}
+    </style>
+  </defs>
+  <rect width="1200" height="720" fill="#ffffff"/>
+  <text x="600" y="42" class="title" text-anchor="middle">Idea Generator with Go / No-Go — System Architecture</text>
+
+  <text x="55" y="92" class="group">Product entry</text>
+  <rect x="55" y="108" width="205" height="76" class="box"/>
+  <text x="157" y="139" class="label">Student / Browser</text><text x="157" y="162" class="sub">Profile · Discover · Validate</text>
+  <rect x="330" y="108" width="220" height="76" class="core"/>
+  <text x="440" y="139" class="label">M1 UI + M2 Gateway</text><text x="440" y="162" class="sub">Auth · API · persistence · cache</text>
+  <rect x="640" y="108" width="230" height="76" class="core"/>
+  <text x="755" y="139" class="label">M3 Orchestrator</text><text x="755" y="162" class="sub">Discover and Validate state machines</text>
+  <path d="M260 146 H326" class="edge"/><path d="M550 146 H636" class="edge"/>
+
+  <text x="55" y="235" class="group">Research and idea discovery</text>
+  <rect x="55" y="252" width="205" height="82" class="box"/>
+  <text x="157" y="282" class="label">M4 Scouts</text><text x="157" y="306" class="sub">HN · GitHub · YC</text>
+  <rect x="330" y="252" width="220" height="82" class="box"/>
+  <text x="440" y="282" class="label">M5 Tools</text><text x="440" y="306" class="sub">Allow-list · rate limit · sanitize</text>
+  <rect x="640" y="252" width="230" height="82" class="box"/>
+  <text x="755" y="282" class="label">M6 KB + M7 Analyst</text><text x="755" y="306" class="sub">Hybrid retrieval · niches · gaps</text>
+  <rect x="960" y="252" width="190" height="82" class="box"/>
+  <text x="1055" y="282" class="label">M8 Idea Agents</text><text x="1055" y="306" class="sub">Ideator · gap analyst · skeptic</text>
+  <path d="M260 292 H326" class="edge"/><path d="M550 292 H636" class="edge"/><path d="M870 292 H956" class="edge"/>
+  <path d="M755 184 V215 H157 V248" class="edge"/><path d="M755 184 V248" class="edge"/><path d="M810 184 V215 H1055 V248" class="edge"/>
+  <rect x="330" y="366" width="220" height="58" class="box"/>
+  <text x="440" y="391" class="label">Public sources</text><text x="440" y="411" class="sub">Internet egress through M5 only</text>
+  <path d="M440 338 V362" class="edge"/>
+
+  <text x="55" y="468" class="group">Validation and decision</text>
+  <rect x="55" y="485" width="205" height="82" class="box"/>
+  <text x="157" y="515" class="label">M9 Validators</text><text x="157" y="539" class="sub">Four rubric scorers in parallel</text>
+  <rect x="330" y="485" width="220" height="82" class="box"/>
+  <text x="440" y="515" class="label">M10 Scoring Model</text><text x="440" y="539" class="sub">Fine-tuned local · hosted fallback</text>
+  <rect x="640" y="485" width="230" height="82" class="core"/>
+  <text x="755" y="515" class="label">M11 Verdict Engine</text><text x="755" y="539" class="sub">Gates · weights · thresholds · what-if</text>
+  <rect x="960" y="485" width="190" height="82" class="box"/>
+  <text x="1055" y="515" class="label">M12 Critic</text><text x="1055" y="539" class="sub">Evidence checks · guardrails</text>
+  <path d="M1055 338 V445 H157 V481" class="edge"/><path d="M260 526 H326" class="edge"/><path d="M550 526 H636" class="edge"/><path d="M870 526 H956" class="edge"/>
+  <path d="M1055 485 V445 H755 V184" class="edge"/>
+
+  <text x="55" y="615" class="group">Data and operations</text>
+  <rect x="55" y="630" width="205" height="60" class="data"/>
+  <text x="157" y="655" class="label">PostgreSQL + Redis</text><text x="157" y="675" class="sub">Profiles · runs · cache</text>
+  <rect x="330" y="630" width="220" height="60" class="data"/>
+  <text x="440" y="655" class="label">Snapshot + Qdrant</text><text x="440" y="675" class="sub">Cards · chunks · vectors</text>
+  <rect x="640" y="630" width="230" height="60" class="ops"/>
+  <text x="755" y="655" class="label">M13 AgenticOps</text><text x="755" y="675" class="sub">Traces · budgets · metrics · eval</text>
+  <path d="M440 184 V205 H157 V626" class="edge"/><path d="M755 334 V445 H440 V626" class="edge"/>
+  <path d="M755 184 V626" class="tel"/><path d="M755 568 V626" class="tel"/>
+  <text x="900" y="660" class="note">M14 delivery: GitHub Actions → Jenkins → Docker → Kubernetes</text>
+</svg>

@@ -75,3 +75,19 @@ The output under `eval/results/finetune_comparison.json` records measured MAE, w
 rate, valid JSON, cited-evidence rate, latency, cost, and per-example outputs. It also
 selects an observed fine-tuned failure relative to the base model. No synthetic benchmark
 scores are produced.
+
+The 2026-12-06 run completed all 78 examples for each model. Base Qwen measured MAE 2.6591,
+within-one 0.0897, valid JSON 0.8462, and grounded evidence 0.7564. Fine-tuned Qwen measured
+MAE 2.5192, within-one 0.1282, valid JSON 1.0, and grounded evidence 1.0. Hosted Gemini
+returned only 26 valid outputs (MAE 1.0 on those outputs); the other 52 requests received
+HTTP 429. Treat hosted metrics as incomplete and rerun with quota-aware pacing before making
+a full comparison. The local models ran on CPU at about 15–17 seconds per score.
+
+An observed failure case is `card_004d2fc2c680:feasibility`: human score 4.5, base score
+5.0, and fine-tuned score 0.0. The QLoRA model improves slightly over the base in aggregate,
+but remains far from human scores (within one point on only 12.82% of attempts), so these
+results do not establish strong scoring quality or a deployment-ready replacement.
+
+For the tested Windows Ollama import, artifact location, local endpoint settings, and
+sharing status, see [`docs/model-serving.md`](../../docs/model-serving.md). The GGUF remains
+outside Git; a shared release asset or download URL still needs to be published.

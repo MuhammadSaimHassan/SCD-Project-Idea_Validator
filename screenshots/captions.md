@@ -4,12 +4,12 @@ Save every screenshot into `screenshots/` using the exact filename below and ver
 
 | # | File | Status | One-line Caption |
 |---|---|---|---|
-| 1 | `kb_01_card_counts.png` | [x] | _Current snapshot: 1,649 cards across GitHub, Hacker News, and YC (3,540 indexed chunks)._ |
-| 2 | `kb_02_retrieval_results.png` | [x] | _Vector, keyword, and hybrid metrics on 22 hand-written queries; all reach Recall@5 1.00._ |
+| 1 | `kb_01_card_counts.png` | [x] | _The restored checked-in snapshot contains 1,649 cards from GitHub (550), Hacker News (549), and YC (550), indexed as 3,540 chunks._ |
+| 2 | `kb_02_retrieval_results.png` | [x] | _Full-snapshot evaluation on 22 hand-written queries: Recall@5 1.00 for vector, keyword, and hybrid; hybrid MRR@5 is 1.00._ |
 | 3 | `verdict_01_unit_tests.png` | [ ] | _Passing unit tests for M11 Verdict Engine including gates, sensitivity, and worked example._ |
-| 4 | `ft_01_comparison_table.png` | [ ] | _Comparison of base, fine-tuned, and hosted scoring models on hand-checked test examples._ |
+| 4 | `ft_01_comparison_table.png` | [ ] | _Measured 78-row comparison: fine-tuned Qwen improves slightly over base; hosted Gemini is incomplete because 52 requests returned HTTP 429._ |
 | 5 | `ft_02_training_loss.png` | [ ] | _Training and validation loss curves from QLoRA fine-tuning._ |
-| 6 | `ft_03_failure_case.png` | [ ] | _Example where fine-tuning did not improve scoring, with explanation._ |
+| 6 | `ft_03_failure_case.png` | [ ] | _Observed failure: for feasibility, human score 4.5 and base 5.0, while fine-tuned predicted 0.0 (absolute error 4.5)._ |
 | 7 | `agentops_01_behaviour_tests.png` | [ ] | _Passing recorded-response behaviour tests (invalid JSON, timeout, empty source, poisoned page)._ |
 | 8 | `ui_01_profile.png` | [ ] | _Student profile saved in the web UI (Kubernetes deployment)._ |
 | 9 | `ui_02_discover_results.png` | [ ] | _Discover workflow ranked idea list with verdicts and reasons._ |

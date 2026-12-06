@@ -18,7 +18,7 @@
 - **Checks and limits:**
   - The dataset has 20 training cases and 10 fresh holdout cases; all 10 new holdout cases have independent member labels and adjudication. All 30 request run IDs match case-specific traces: 30 files and 60 tool-call records.
   - Evidence references resolve to the full snapshot. The additional hybrid retrieval corpus used by the builder is the 182-card `eval/retrieval/eval_cards.jsonl`; 51 of the 70 cited card IDs are in that subset, while supplied case citations also reference other snapshot cards. Scores use `feature-rubric-fallback`, not deployed M9/M10 output.
-  - The overlap check passed against the available archived `train_unverified.jsonl` and `eval_checked.jsonl`. The official `jobs/finetune/data/train.jsonl` is absent, so overlap against the actual training set remains unverified.
+  - On 2026-12-06, `python -m eval.verdict.cli` was rerun with its default inputs. The report records `fine_tuning_overlap_checked: true`; the check included the restored `jobs/finetune/data/train.jsonl` and `jobs/finetune/data/eval_checked.jsonl`. It completed without an overlap error.
   - Most holdout predictions are `INSUFFICIENT_EVIDENCE`; the score inputs and small holdout size limit what this benchmark demonstrates.
   - These 10 holdout cases have now been used to assess tuning. Use a new untouched holdout for any later tuning attempt.
 - **AI use:** AI assisted with the evaluation and documentation. The project members completed the verdict reviews and adjudication.

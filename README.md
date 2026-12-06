@@ -16,9 +16,10 @@ An interactive multi-agent system that helps students **discover** project/start
 
 ## Quickstart (Local Development)
 
-1. Provision `data/snapshot/cards.jsonl`. For a small development fixture,
-   copy `eval/retrieval/eval_cards.jsonl` to that path. The snapshot is runtime
-   data and is not committed.
+1. The project snapshot at `data/snapshot/cards.jsonl` contains the 1,649-card corpus
+   used by the current retrieval and evidence workflows. For a small local
+   fixture, copy `eval/retrieval/eval_cards.jsonl` to that path. The SQLite
+   knowledge store remains runtime data and is not committed.
 2. Copy environment variables and replace the local-only secrets if needed:
    ```powershell
    Copy-Item .env.example .env

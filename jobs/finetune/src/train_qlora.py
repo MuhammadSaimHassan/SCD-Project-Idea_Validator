@@ -129,9 +129,10 @@ def train_qlora(
         warmup_ratio=float(train_cfg["warmup_ratio"]),
         eval_strategy=str(train_cfg["eval_strategy"]),
         dataset_text_field="text",
+        max_length=int(train_cfg.get("max_seq_length", 1024)),
         logging_steps=10,
         save_strategy="epoch",
-        fp16=True,
+        fp16=True
         report_to="none",
     )
 

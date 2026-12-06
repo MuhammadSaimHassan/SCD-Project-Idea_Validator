@@ -5,7 +5,7 @@
     "holdout": 10,
     "independent_reviewers": true,
     "fine_tuning_overlap_checked": true,
-    "path": "/workspace/project/eval/verdict/labeled_ideas.jsonl"
+    "path": "E:\\course\\SEM-5-Course\\SCD\\project\\eval\\verdict\\labeled_ideas.jsonl"
   },
   "before": {
     "train": {
