@@ -1,4 +1,4 @@
-# Contribution Table
+﻿# Contribution Table
 
 Ownership below is based on the pushed feature branches, merged PR authorship,
 commit authors, and GitHub's recorded approvals in
@@ -13,10 +13,11 @@ branch are excluded.
 | Modules evidenced by those PRs | M1 UI, M2 gateway/persistence, M4 scouts, M5 tools, M6i ingestion, M6 KB, M7 analyst | M3 orchestrator, M8 idea agents, M9 validators, M10 scorer, M11 verdict, M12 critic, M13 AgenticOps |
 | Pull requests authored | #2, #3, #4, #5 | #6, #7, #8, #9 |
 | Pull requests reviewed / approved | #6, #7, #8, #9 (approved) | #2, #3, #4, #5 (approved) |
-| Approximate hours | _Team to complete from time records_ | _Team to complete from time records_ |
+| Approximate time contribution | About 10 calendar days; exact work hours were not tracked | About 10 calendar days; exact work hours were not tracked |
 | Signature | _Member 1 to sign_ | _Member 2 to sign_ |
 
-The two accounts each authored four merged feature PRs and approved the other
-member's four PRs. This establishes a balanced branch/PR count, but it does
-not by itself establish equal hours or equal effort; fill the hours from actual
-time records and obtain both signatures before submission.
+Both members report starting the project about ten days before this record was
+updated. This is a team estimate of calendar duration, not an estimate of hours
+worked. Each account authored four merged feature PRs and approved the other
+member's four PRs; this indicates balanced PR counts, not equal time or effort.
+Both members must add their signatures before submission.

@@ -1,0 +1,2199 @@
+Started by user unknown or anonymous
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/Idea-Validator
+[Pipeline] {
+[Pipeline] ws
+Running in /workspace/project
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Toolchain)
+[Pipeline] sh
+[2026-12-06T08:32:33.945Z] + set -e
+[2026-12-06T08:32:33.961Z] + python3 --version
+[2026-12-06T08:32:33.961Z] Python 3.13.5
+[2026-12-06T08:32:33.961Z] + node --version
+[2026-12-06T08:32:37.223Z] v20.19.2
+[2026-12-06T08:32:37.224Z] + npm --version
+[2026-12-06T08:32:43.752Z] 9.2.0
+[2026-12-06T08:32:44.009Z] + docker version
+[2026-12-06T08:32:45.372Z] Client:
+[2026-12-06T08:32:45.373Z]  Version:           26.1.5+dfsg1
+[2026-12-06T08:32:45.373Z]  API version:       1.45
+[2026-12-06T08:32:45.373Z]  Go version:        go1.24.4
+[2026-12-06T08:32:45.373Z]  Git commit:        a72d7cd
+[2026-12-06T08:32:45.373Z]  Built:             Thu Aug 13 05:35:48 2026
+[2026-12-06T08:32:45.373Z]  OS/Arch:           linux/amd64
+[2026-12-06T08:32:45.373Z]  Context:           default
+[2026-12-06T08:32:45.374Z] 
+[2026-12-06T08:32:45.374Z] Server: Docker Desktop 4.100.1 (247138)
+[2026-12-06T08:32:45.374Z]  Engine:
+[2026-12-06T08:32:45.374Z]   Version:          29.9.3
+[2026-12-06T08:32:45.374Z]   API version:      1.56 (minimum version 1.40)
+[2026-12-06T08:32:45.374Z]   Go version:       go1.26.10
+[2026-12-06T08:32:45.375Z]   Git commit:       70efc0e
+[2026-12-06T08:32:45.375Z]   Built:            Tue Nov  3 21:41:42 2026
+[2026-12-06T08:32:45.375Z]   OS/Arch:          linux/amd64
+[2026-12-06T08:32:45.375Z]   Experimental:     false
+[2026-12-06T08:32:45.375Z]  containerd:
+[2026-12-06T08:32:45.375Z]   Version:          v2.4.2
+[2026-12-06T08:32:45.376Z]   GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+[2026-12-06T08:32:45.376Z]  runc:
+[2026-12-06T08:32:45.376Z]   Version:          1.5.3
+[2026-12-06T08:32:45.376Z]   GitCommit:        v1.5.3-0-g46365c62
+[2026-12-06T08:32:45.376Z]  docker-init:
+[2026-12-06T08:32:45.376Z]   Version:          0.19.0
+[2026-12-06T08:32:45.377Z]   GitCommit:        de40ad0
+[2026-12-06T08:32:45.377Z] + docker-compose version
+[2026-12-06T08:32:49.614Z] Docker Compose version 2.26.1-4
+[2026-12-06T08:32:49.615Z] + kubectl version --client=true
+[2026-12-06T08:32:54.848Z] Client Version: v1.32.3
+[2026-12-06T08:32:54.848Z] Kustomize Version: v5.5.0
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Python lint and tests)
+[Pipeline] sh
+[2026-12-06T08:32:55.900Z] + set -e
+[2026-12-06T08:32:55.900Z] + mkdir -p build-reports
+[2026-12-06T08:32:55.900Z] + python3 -m venv /var/jenkins_home/venvs/idea-validator-28
+[2026-12-06T08:33:22.369Z] + /var/jenkins_home/venvs/idea-validator-28/bin/python -m pip install --disable-pip-version-check -r requirements-dev.txt
+[2026-12-06T08:33:24.249Z] Collecting fastapi==0.141.1 (from -r requirements-dev.txt (line 1))
+[2026-12-06T08:33:24.249Z]   Using cached fastapi-0.141.1-py3-none-any.whl.metadata (27 kB)
+[2026-12-06T08:33:24.807Z] Collecting uvicorn==0.54.0 (from -r requirements-dev.txt (line 2))
+[2026-12-06T08:33:24.808Z]   Using cached uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+[2026-12-06T08:33:26.171Z] Collecting pydantic==2.13.5 (from -r requirements-dev.txt (line 3))
+[2026-12-06T08:33:26.172Z]   Using cached pydantic-2.13.5-py3-none-any.whl.metadata (110 kB)
+[2026-12-06T08:33:26.426Z] Collecting pydantic-settings==2.15.0 (from -r requirements-dev.txt (line 4))
+[2026-12-06T08:33:26.426Z]   Using cached pydantic_settings-2.15.0-py3-none-any.whl.metadata (3.9 kB)
+[2026-12-06T08:33:26.988Z] Collecting PyYAML==6.0.3 (from -r requirements-dev.txt (line 5))
+[2026-12-06T08:33:26.988Z]   Using cached pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+[2026-12-06T08:33:27.916Z] Collecting httpx==0.28.1 (from -r requirements-dev.txt (line 6))
+[2026-12-06T08:33:27.917Z]   Using cached httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+[2026-12-06T08:33:31.164Z] Collecting SQLAlchemy==2.1.1 (from -r requirements-dev.txt (line 7))
+[2026-12-06T08:33:31.417Z]   Using cached sqlalchemy-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+[2026-12-06T08:33:31.671Z] Collecting alembic==1.20.0 (from -r requirements-dev.txt (line 8))
+[2026-12-06T08:33:31.671Z]   Using cached alembic-1.20.0-py3-none-any.whl.metadata (7.3 kB)
+[2026-12-06T08:33:32.232Z] Collecting psycopg==3.3.6 (from -r requirements-dev.txt (line 9))
+[2026-12-06T08:33:32.232Z]   Using cached psycopg-3.3.6-py3-none-any.whl.metadata (4.4 kB)
+[2026-12-06T08:33:33.583Z] Collecting psycopg-binary==3.3.6 (from -r requirements-dev.txt (line 10))
+[2026-12-06T08:33:33.583Z]   Using cached psycopg_binary-3.3.6-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+[2026-12-06T08:33:34.140Z] Collecting redis==8.1.0 (from -r requirements-dev.txt (line 11))
+[2026-12-06T08:33:34.140Z]   Using cached redis-8.1.0-py3-none-any.whl.metadata (16 kB)
+[2026-12-06T08:33:34.698Z] Collecting pytest==9.1.1 (from -r requirements-dev.txt (line 12))
+[2026-12-06T08:33:34.698Z]   Using cached pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+[2026-12-06T08:33:39.929Z] Collecting ruff==0.16.9 (from -r requirements-dev.txt (line 13))
+[2026-12-06T08:33:39.929Z]   Using cached ruff-0.16.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+[2026-12-06T08:33:40.896Z] Collecting mypy==2.3.1 (from -r requirements-dev.txt (line 14))
+[2026-12-06T08:33:40.897Z]   Using cached mypy-2.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+[2026-12-06T08:33:41.456Z] Collecting types-PyYAML==6.0.12.20250915 (from -r requirements-dev.txt (line 15))
+[2026-12-06T08:33:41.457Z]   Using cached types_pyyaml-6.0.12.20250915-py3-none-any.whl.metadata (1.7 kB)
+[2026-12-06T08:33:42.014Z] Collecting starlette>=0.46.0 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:33:42.014Z]   Using cached starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+[2026-12-06T08:33:42.573Z] Collecting typing-extensions>=4.8.0 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:33:42.573Z]   Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+[2026-12-06T08:33:42.829Z] Collecting typing-inspection>=0.4.2 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:33:42.829Z]   Using cached typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+[2026-12-06T08:33:43.084Z] Collecting annotated-doc>=0.0.2 (from fastapi==0.141.1->-r requirements-dev.txt (line 1))
+[2026-12-06T08:33:43.086Z]   Using cached annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+[2026-12-06T08:33:43.644Z] Collecting click>=7.0 (from uvicorn==0.54.0->-r requirements-dev.txt (line 2))
+[2026-12-06T08:33:43.645Z]   Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+[2026-12-06T08:33:44.205Z] Collecting h11>=0.8 (from uvicorn==0.54.0->-r requirements-dev.txt (line 2))
+[2026-12-06T08:33:44.205Z]   Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+[2026-12-06T08:33:44.461Z] Collecting annotated-types>=0.6.0 (from pydantic==2.13.5->-r requirements-dev.txt (line 3))
+[2026-12-06T08:33:44.461Z]   Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+[2026-12-06T08:33:51.004Z] Collecting pydantic-core==2.46.5 (from pydantic==2.13.5->-r requirements-dev.txt (line 3))
+[2026-12-06T08:33:51.004Z]   Using cached pydantic_core-2.46.5-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (6.6 kB)
+[2026-12-06T08:33:51.561Z] Collecting python-dotenv>=0.21.0 (from pydantic-settings==2.15.0->-r requirements-dev.txt (line 4))
+[2026-12-06T08:33:51.561Z]   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+[2026-12-06T08:33:52.117Z] Collecting anyio (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:33:52.118Z]   Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+[2026-12-06T08:33:52.371Z] Collecting certifi (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:33:52.371Z]   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+[2026-12-06T08:33:52.927Z] Collecting httpcore==1.* (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:33:52.929Z]   Using cached httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+[2026-12-06T08:33:53.186Z] Collecting idna (from httpx==0.28.1->-r requirements-dev.txt (line 6))
+[2026-12-06T08:33:53.186Z]   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+[2026-12-06T08:33:53.440Z] Collecting Mako (from alembic==1.20.0->-r requirements-dev.txt (line 8))
+[2026-12-06T08:33:53.441Z]   Using cached mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+[2026-12-06T08:33:53.695Z] Collecting iniconfig>=1.0.1 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:33:53.695Z]   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+[2026-12-06T08:33:53.948Z] Collecting packaging>=22 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:33:53.949Z]   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+[2026-12-06T08:33:54.505Z] Collecting pluggy<2,>=1.5 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:33:54.506Z]   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+[2026-12-06T08:33:54.761Z] Collecting pygments>=2.7.2 (from pytest==9.1.1->-r requirements-dev.txt (line 12))
+[2026-12-06T08:33:54.761Z]   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+[2026-12-06T08:33:55.317Z] Collecting mypy_extensions>=1.0.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:33:55.317Z]   Using cached mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+[2026-12-06T08:33:55.572Z] Collecting pathspec>=1.0.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:33:55.572Z]   Using cached pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+[2026-12-06T08:33:56.490Z] Collecting librt>=0.13.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:33:56.491Z]   Using cached librt-0.17.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (1.3 kB)
+[2026-12-06T08:33:57.045Z] Collecting ast-serialize<1.0.0,>=0.6.0 (from mypy==2.3.1->-r requirements-dev.txt (line 14))
+[2026-12-06T08:33:57.046Z]   Using cached ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (1.4 kB)
+[2026-12-06T08:33:58.405Z] Collecting MarkupSafe>=2.0 (from Mako->alembic==1.20.0->-r requirements-dev.txt (line 8))
+[2026-12-06T08:33:58.405Z]   Using cached markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+[2026-12-06T08:33:58.406Z] Using cached fastapi-0.141.1-py3-none-any.whl (131 kB)
+[2026-12-06T08:33:58.407Z] Using cached uvicorn-0.54.0-py3-none-any.whl (87 kB)
+[2026-12-06T08:33:58.407Z] Using cached pydantic-2.13.5-py3-none-any.whl (472 kB)
+[2026-12-06T08:33:58.407Z] Using cached pydantic_settings-2.15.0-py3-none-any.whl (69 kB)
+[2026-12-06T08:33:58.407Z] Using cached pyyaml-6.0.3-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (801 kB)
+[2026-12-06T08:33:58.407Z] Using cached httpx-0.28.1-py3-none-any.whl (73 kB)
+[2026-12-06T08:33:58.407Z] Using cached sqlalchemy-2.1.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.6 MB)
+[2026-12-06T08:33:58.660Z] Using cached alembic-1.20.0-py3-none-any.whl (268 kB)
+[2026-12-06T08:33:58.660Z] Using cached psycopg-3.3.6-py3-none-any.whl (215 kB)
+[2026-12-06T08:33:58.660Z] Using cached psycopg_binary-3.3.6-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.2 MB)
+[2026-12-06T08:33:58.913Z] Using cached redis-8.1.0-py3-none-any.whl (560 kB)
+[2026-12-06T08:33:58.914Z] Using cached pytest-9.1.1-py3-none-any.whl (386 kB)
+[2026-12-06T08:33:59.168Z] Using cached ruff-0.16.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.4 MB)
+[2026-12-06T08:33:59.725Z] Using cached mypy-2.3.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (15.2 MB)
+[2026-12-06T08:34:01.084Z] Using cached types_pyyaml-6.0.12.20250915-py3-none-any.whl (20 kB)
+[2026-12-06T08:34:01.084Z] Using cached pydantic_core-2.46.5-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.1 MB)
+[2026-12-06T08:34:01.338Z] Using cached ast_serialize-0.13.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.3 MB)
+[2026-12-06T08:34:01.338Z] Using cached httpcore-1.0.9-py3-none-any.whl (78 kB)
+[2026-12-06T08:34:01.338Z] Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+[2026-12-06T08:34:01.338Z] Using cached annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+[2026-12-06T08:34:01.338Z] Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+[2026-12-06T08:34:01.592Z] Using cached click-8.5.1-py3-none-any.whl (126 kB)
+[2026-12-06T08:34:01.592Z] Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+[2026-12-06T08:34:01.592Z] Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+[2026-12-06T08:34:01.592Z] Using cached librt-0.17.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (622 kB)
+[2026-12-06T08:34:01.592Z] Using cached mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+[2026-12-06T08:34:01.592Z] Using cached packaging-26.4-py3-none-any.whl (140 kB)
+[2026-12-06T08:34:01.592Z] Using cached pathspec-1.1.1-py3-none-any.whl (57 kB)
+[2026-12-06T08:34:01.593Z] Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+[2026-12-06T08:34:01.846Z] Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+[2026-12-06T08:34:01.846Z] Using cached starlette-1.10.0-py3-none-any.whl (80 kB)
+[2026-12-06T08:34:01.846Z] Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+[2026-12-06T08:34:01.846Z] Using cached idna-3.21-py3-none-any.whl (69 kB)
+[2026-12-06T08:34:02.100Z] Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+[2026-12-06T08:34:02.100Z] Using cached typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+[2026-12-06T08:34:02.101Z] Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+[2026-12-06T08:34:02.101Z] Using cached mako-1.4.3-py3-none-any.whl (80 kB)
+[2026-12-06T08:34:02.101Z] Using cached markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)
+[2026-12-06T08:34:03.029Z] Installing collected packages: typing-extensions, types-PyYAML, ruff, redis, PyYAML, python-dotenv, pygments, psycopg-binary, psycopg, pluggy, pathspec, packaging, mypy_extensions, MarkupSafe, iniconfig, idna, h11, click, certifi, ast-serialize, annotated-types, annotated-doc, uvicorn, typing-inspection, SQLAlchemy, pytest, pydantic-core, Mako, librt, httpcore, anyio, starlette, pydantic, mypy, httpx, alembic, pydantic-settings, fastapi
+[2026-12-06T08:34:41.701Z] 
+[2026-12-06T08:34:41.702Z] Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 PyYAML-6.0.3 SQLAlchemy-2.1.1 alembic-1.20.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 ast-serialize-0.13.1 certifi-2026.11.20 click-8.5.1 fastapi-0.141.1 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.21 iniconfig-2.3.1 librt-0.17.0 mypy-2.3.1 mypy_extensions-1.2.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 psycopg-3.3.6 psycopg-binary-3.3.6 pydantic-2.13.5 pydantic-core-2.46.5 pydantic-settings-2.15.0 pygments-2.21.0 pytest-9.1.1 python-dotenv-1.2.4 redis-8.1.0 ruff-0.16.9 starlette-1.10.0 types-PyYAML-6.0.12.20250915 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.54.0
+[2026-12-06T08:34:43.055Z] + /var/jenkins_home/venvs/idea-validator-28/bin/ruff check .
+[2026-12-06T08:34:44.425Z] invalid-syntax: Expected `,`, found identifier
+[2026-12-06T08:34:44.425Z]    --> jobs/finetune/src/train_qlora.py:136:9
+[2026-12-06T08:34:44.425Z]     |
+[2026-12-06T08:34:44.425Z] 134 |         save_strategy="epoch",
+[2026-12-06T08:34:44.425Z] 135 |         fp16=True
+[2026-12-06T08:34:44.425Z] 136 |         report_to="none",
+[2026-12-06T08:34:44.425Z]     |         ^^^^^^^^^
+[2026-12-06T08:34:44.425Z] 137 |     )
+[2026-12-06T08:34:44.425Z]     |
+[2026-12-06T08:34:44.425Z] 
+[2026-12-06T08:34:44.425Z] I001 [*] Import block is un-sorted or un-formatted
+[2026-12-06T08:34:44.425Z]   --> tmp/final-report/build_report.py:1:1
+[2026-12-06T08:34:44.425Z]    |
+[2026-12-06T08:34:44.426Z]  1 | / from pathlib import Path
+[2026-12-06T08:34:44.426Z]  2 | | from zipfile import ZipFile, ZIP_DEFLATED
+[2026-12-06T08:34:44.426Z]  3 | | from copy import deepcopy
+[2026-12-06T08:34:44.426Z]  4 | | import json, re, shutil
+[2026-12-06T08:34:44.426Z]  5 | | from lxml import etree
+[2026-12-06T08:34:44.426Z]  6 | | from docx import Document
+[2026-12-06T08:34:44.426Z]  7 | | from docx.shared import Inches, Pt, RGBColor
+[2026-12-06T08:34:44.426Z]  8 | | from docx.enum.text import WD_ALIGN_PARAGRAPH
+[2026-12-06T08:34:44.426Z]  9 | | from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+[2026-12-06T08:34:44.426Z] 10 | | from docx.oxml import OxmlElement
+[2026-12-06T08:34:44.426Z] 11 | | from docx.oxml.ns import qn
+[2026-12-06T08:34:44.426Z]    | |___________________________^
+[2026-12-06T08:34:44.426Z] 12 |
+[2026-12-06T08:34:44.426Z] 13 |   ROOT = Path.cwd()
+[2026-12-06T08:34:44.426Z]    |
+[2026-12-06T08:34:44.426Z] help: Organize imports
+[2026-12-06T08:34:44.426Z]    |
+[2026-12-06T08:34:44.426Z] 1  + import json
+[2026-12-06T08:34:44.426Z] 2  + import re
+[2026-12-06T08:34:44.426Z] 3  + import shutil
+[2026-12-06T08:34:44.426Z] 4  + from copy import deepcopy
+[2026-12-06T08:34:44.426Z] 5  | from pathlib import Path
+[2026-12-06T08:34:44.426Z]    - from zipfile import ZipFile, ZIP_DEFLATED
+[2026-12-06T08:34:44.426Z]    - from copy import deepcopy
+[2026-12-06T08:34:44.426Z]    - import json, re, shutil
+[2026-12-06T08:34:44.426Z]    - from lxml import etree
+[2026-12-06T08:34:44.427Z] 6  + from zipfile import ZIP_DEFLATED, ZipFile
+[2026-12-06T08:34:44.427Z] 7  +
+[2026-12-06T08:34:44.427Z] 8  | from docx import Document
+[2026-12-06T08:34:44.427Z]    - from docx.shared import Inches, Pt, RGBColor
+[2026-12-06T08:34:44.427Z] 9  + from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
+[2026-12-06T08:34:44.427Z] 10 | from docx.enum.text import WD_ALIGN_PARAGRAPH
+[2026-12-06T08:34:44.427Z]    - from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
+[2026-12-06T08:34:44.427Z] 11 | from docx.oxml import OxmlElement
+[2026-12-06T08:34:44.427Z] 12 | from docx.oxml.ns import qn
+[2026-12-06T08:34:44.427Z] 13 + from docx.shared import Inches, Pt, RGBColor
+[2026-12-06T08:34:44.427Z] 14 + from lxml import etree
+[2026-12-06T08:34:44.427Z] 15 |
+[2026-12-06T08:34:44.427Z]    |
+[2026-12-06T08:34:44.427Z] 
+[2026-12-06T08:34:44.427Z] E401 [*] Multiple imports on one line
+[2026-12-06T08:34:44.427Z]  --> tmp/final-report/build_report.py:4:1
+[2026-12-06T08:34:44.427Z]   |
+[2026-12-06T08:34:44.427Z] 2 | from zipfile import ZipFile, ZIP_DEFLATED
+[2026-12-06T08:34:44.427Z] 3 | from copy import deepcopy
+[2026-12-06T08:34:44.427Z] 4 | import json, re, shutil
+[2026-12-06T08:34:44.427Z]   | ^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.427Z] 5 | from lxml import etree
+[2026-12-06T08:34:44.427Z] 6 | from docx import Document
+[2026-12-06T08:34:44.427Z]   |
+[2026-12-06T08:34:44.427Z] help: Split imports
+[2026-12-06T08:34:44.427Z]   |
+[2026-12-06T08:34:44.427Z] 3 | from copy import deepcopy
+[2026-12-06T08:34:44.427Z]   - import json, re, shutil
+[2026-12-06T08:34:44.427Z] 4 + import json
+[2026-12-06T08:34:44.427Z] 5 + import re
+[2026-12-06T08:34:44.428Z] 6 + import shutil
+[2026-12-06T08:34:44.428Z] 7 | from lxml import etree
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 
+[2026-12-06T08:34:44.428Z] F401 [*] `json` imported but unused
+[2026-12-06T08:34:44.428Z]  --> tmp/final-report/build_report.py:4:8
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 2 | from zipfile import ZipFile, ZIP_DEFLATED
+[2026-12-06T08:34:44.428Z] 3 | from copy import deepcopy
+[2026-12-06T08:34:44.428Z] 4 | import json, re, shutil
+[2026-12-06T08:34:44.428Z]   |        ^^^^
+[2026-12-06T08:34:44.428Z] 5 | from lxml import etree
+[2026-12-06T08:34:44.428Z] 6 | from docx import Document
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] help: Remove unused import
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 3 | from copy import deepcopy
+[2026-12-06T08:34:44.428Z]   - import json, re, shutil
+[2026-12-06T08:34:44.428Z] 4 + import re
+[2026-12-06T08:34:44.428Z] 5 | from lxml import etree
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 
+[2026-12-06T08:34:44.428Z] F401 [*] `shutil` imported but unused
+[2026-12-06T08:34:44.428Z]  --> tmp/final-report/build_report.py:4:18
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 2 | from zipfile import ZipFile, ZIP_DEFLATED
+[2026-12-06T08:34:44.428Z] 3 | from copy import deepcopy
+[2026-12-06T08:34:44.428Z] 4 | import json, re, shutil
+[2026-12-06T08:34:44.428Z]   |                  ^^^^^^
+[2026-12-06T08:34:44.428Z] 5 | from lxml import etree
+[2026-12-06T08:34:44.428Z] 6 | from docx import Document
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] help: Remove unused import
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 3 | from copy import deepcopy
+[2026-12-06T08:34:44.428Z]   - import json, re, shutil
+[2026-12-06T08:34:44.428Z] 4 + import re
+[2026-12-06T08:34:44.428Z] 5 | from lxml import etree
+[2026-12-06T08:34:44.428Z]   |
+[2026-12-06T08:34:44.428Z] 
+[2026-12-06T08:34:44.428Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.428Z]   --> tmp/final-report/build_report.py:28:38
+[2026-12-06T08:34:44.428Z]    |
+[2026-12-06T08:34:44.428Z] 27 | def shade(cell, fill):
+[2026-12-06T08:34:44.429Z] 28 |     tcPr = cell._tc.get_or_add_tcPr(); shd = OxmlElement('w:shd'); shd.set(qn('w:fill'), fill); tcPr.append(shd)
+[2026-12-06T08:34:44.431Z]    |                                      ^
+[2026-12-06T08:34:44.431Z] 29 |
+[2026-12-06T08:34:44.432Z] 30 | def set_cell_text(cell, text, bold=False, color=None, size=9):
+[2026-12-06T08:34:44.432Z]    |
+[2026-12-06T08:34:44.432Z] 
+[2026-12-06T08:34:44.432Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.432Z]   --> tmp/final-report/build_report.py:28:66
+[2026-12-06T08:34:44.432Z]    |
+[2026-12-06T08:34:44.432Z] 27 | def shade(cell, fill):
+[2026-12-06T08:34:44.432Z] 28 |     tcPr = cell._tc.get_or_add_tcPr(); shd = OxmlElement('w:shd'); shd.set(qn('w:fill'), fill); tcPr.append(shd)
+[2026-12-06T08:34:44.432Z]    |                                                                  ^
+[2026-12-06T08:34:44.432Z] 29 |
+[2026-12-06T08:34:44.432Z] 30 | def set_cell_text(cell, text, bold=False, color=None, size=9):
+[2026-12-06T08:34:44.432Z]    |
+[2026-12-06T08:34:44.432Z] 
+[2026-12-06T08:34:44.432Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.432Z]   --> tmp/final-report/build_report.py:28:95
+[2026-12-06T08:34:44.432Z]    |
+[2026-12-06T08:34:44.432Z] 27 | def shade(cell, fill):
+[2026-12-06T08:34:44.432Z] 28 |     tcPr = cell._tc.get_or_add_tcPr(); shd = OxmlElement('w:shd'); shd.set(qn('w:fill'), fill); tcPr.append(shd)
+[2026-12-06T08:34:44.432Z]    |                                                                                               ^
+[2026-12-06T08:34:44.432Z] 29 |
+[2026-12-06T08:34:44.432Z] 30 | def set_cell_text(cell, text, bold=False, color=None, size=9):
+[2026-12-06T08:34:44.432Z]    |
+[2026-12-06T08:34:44.432Z] 
+[2026-12-06T08:34:44.432Z] E501 Line too long (112 > 100)
+[2026-12-06T08:34:44.432Z]   --> tmp/final-report/build_report.py:28:101
+[2026-12-06T08:34:44.432Z]    |
+[2026-12-06T08:34:44.433Z] 27 | def shade(cell, fill):
+[2026-12-06T08:34:44.433Z] 28 |     tcPr = cell._tc.get_or_add_tcPr(); shd = OxmlElement('w:shd'); shd.set(qn('w:fill'), fill); tcPr.append(shd)
+[2026-12-06T08:34:44.433Z]    |                                                                                                     ^^^^^^^^^^^^
+[2026-12-06T08:34:44.433Z] 29 |
+[2026-12-06T08:34:44.433Z] 30 | def set_cell_text(cell, text, bold=False, color=None, size=9):
+[2026-12-06T08:34:44.433Z]    |
+[2026-12-06T08:34:44.433Z] 
+[2026-12-06T08:34:44.433Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.433Z]   --> tmp/final-report/build_report.py:32:27
+[2026-12-06T08:34:44.433Z]    |
+[2026-12-06T08:34:44.433Z] 30 | def set_cell_text(cell, text, bold=False, color=None, size=9):
+[2026-12-06T08:34:44.433Z] 31 |     cell.text = ''
+[2026-12-06T08:34:44.433Z] 32 |     p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0)
+[2026-12-06T08:34:44.433Z]    |                           ^
+[2026-12-06T08:34:44.433Z] 33 |     r = p.add_run(str(text)); r.bold = bold; r.font.size = Pt(size)
+[2026-12-06T08:34:44.433Z] 34 |     if color: r.font.color.rgb = RGBColor(*color)
+[2026-12-06T08:34:44.433Z]    |
+[2026-12-06T08:34:44.433Z] 
+[2026-12-06T08:34:44.433Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.433Z]   --> tmp/final-report/build_report.py:33:29
+[2026-12-06T08:34:44.433Z]    |
+[2026-12-06T08:34:44.433Z] 31 |     cell.text = ''
+[2026-12-06T08:34:44.433Z] 32 |     p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0)
+[2026-12-06T08:34:44.433Z] 33 |     r = p.add_run(str(text)); r.bold = bold; r.font.size = Pt(size)
+[2026-12-06T08:34:44.433Z]    |                             ^
+[2026-12-06T08:34:44.434Z] 34 |     if color: r.font.color.rgb = RGBColor(*color)
+[2026-12-06T08:34:44.434Z] 35 |     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+[2026-12-06T08:34:44.434Z]    |
+[2026-12-06T08:34:44.434Z] 
+[2026-12-06T08:34:44.434Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.434Z]   --> tmp/final-report/build_report.py:33:44
+[2026-12-06T08:34:44.434Z]    |
+[2026-12-06T08:34:44.434Z] 31 |     cell.text = ''
+[2026-12-06T08:34:44.434Z] 32 |     p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0)
+[2026-12-06T08:34:44.434Z] 33 |     r = p.add_run(str(text)); r.bold = bold; r.font.size = Pt(size)
+[2026-12-06T08:34:44.434Z]    |                                            ^
+[2026-12-06T08:34:44.434Z] 34 |     if color: r.font.color.rgb = RGBColor(*color)
+[2026-12-06T08:34:44.434Z] 35 |     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+[2026-12-06T08:34:44.434Z]    |
+[2026-12-06T08:34:44.434Z] 
+[2026-12-06T08:34:44.434Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.434Z]   --> tmp/final-report/build_report.py:34:13
+[2026-12-06T08:34:44.434Z]    |
+[2026-12-06T08:34:44.434Z] 32 |     p = cell.paragraphs[0]; p.paragraph_format.space_after = Pt(0)
+[2026-12-06T08:34:44.434Z] 33 |     r = p.add_run(str(text)); r.bold = bold; r.font.size = Pt(size)
+[2026-12-06T08:34:44.434Z] 34 |     if color: r.font.color.rgb = RGBColor(*color)
+[2026-12-06T08:34:44.434Z]    |             ^
+[2026-12-06T08:34:44.435Z] 35 |     cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+[2026-12-06T08:34:44.435Z]    |
+[2026-12-06T08:34:44.435Z] 
+[2026-12-06T08:34:44.435Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.435Z]   --> tmp/final-report/build_report.py:38:49
+[2026-12-06T08:34:44.435Z]    |
+[2026-12-06T08:34:44.435Z] 37 | def add_table(doc, headers, rows, widths=None, size=8.5):
+[2026-12-06T08:34:44.435Z] 38 |     t = doc.add_table(rows=1, cols=len(headers)); t.style = 'Table Grid'; t.alignment = WD_TABLE_ALIGNMENT.CENTER
+[2026-12-06T08:34:44.435Z]    |                                                 ^
+[2026-12-06T08:34:44.435Z] 39 |     t.autofit = False
+[2026-12-06T08:34:44.435Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.435Z]    |
+[2026-12-06T08:34:44.435Z] 
+[2026-12-06T08:34:44.435Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.435Z]   --> tmp/final-report/build_report.py:38:73
+[2026-12-06T08:34:44.436Z]    |
+[2026-12-06T08:34:44.436Z] 37 | def add_table(doc, headers, rows, widths=None, size=8.5):
+[2026-12-06T08:34:44.436Z] 38 |     t = doc.add_table(rows=1, cols=len(headers)); t.style = 'Table Grid'; t.alignment = WD_TABLE_ALIGNMENT.CENTER
+[2026-12-06T08:34:44.436Z]    |                                                                         ^
+[2026-12-06T08:34:44.436Z] 39 |     t.autofit = False
+[2026-12-06T08:34:44.436Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.436Z]    |
+[2026-12-06T08:34:44.436Z] 
+[2026-12-06T08:34:44.436Z] E501 Line too long (113 > 100)
+[2026-12-06T08:34:44.436Z]   --> tmp/final-report/build_report.py:38:101
+[2026-12-06T08:34:44.436Z]    |
+[2026-12-06T08:34:44.436Z] 37 | def add_table(doc, headers, rows, widths=None, size=8.5):
+[2026-12-06T08:34:44.436Z] 38 |     t = doc.add_table(rows=1, cols=len(headers)); t.style = 'Table Grid'; t.alignment = WD_TABLE_ALIGNMENT.CENTER
+[2026-12-06T08:34:44.436Z]    |                                                                                                     ^^^^^^^^^^^^^
+[2026-12-06T08:34:44.436Z] 39 |     t.autofit = False
+[2026-12-06T08:34:44.436Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.436Z]    |
+[2026-12-06T08:34:44.436Z] 
+[2026-12-06T08:34:44.436Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.436Z]   --> tmp/final-report/build_report.py:41:72
+[2026-12-06T08:34:44.436Z]    |
+[2026-12-06T08:34:44.436Z] 39 |     t.autofit = False
+[2026-12-06T08:34:44.436Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.436Z] 41 |         set_cell_text(t.rows[0].cells[i], h, True, (255,255,255), size); shade(t.rows[0].cells[i], '24476B')
+[2026-12-06T08:34:44.436Z]    |                                                                        ^
+[2026-12-06T08:34:44.437Z] 42 |     trPr = t.rows[0]._tr.get_or_add_trPr(); repeat = OxmlElement('w:tblHeader'); repeat.set(qn('w:val'),'true'); trPr.append(repeat)
+[2026-12-06T08:34:44.437Z] 43 |     for row in rows:
+[2026-12-06T08:34:44.437Z]    |
+[2026-12-06T08:34:44.437Z] 
+[2026-12-06T08:34:44.437Z] E501 Line too long (108 > 100)
+[2026-12-06T08:34:44.437Z]   --> tmp/final-report/build_report.py:41:101
+[2026-12-06T08:34:44.437Z]    |
+[2026-12-06T08:34:44.437Z] 39 |     t.autofit = False
+[2026-12-06T08:34:44.437Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.437Z] 41 |         set_cell_text(t.rows[0].cells[i], h, True, (255,255,255), size); shade(t.rows[0].cells[i], '24476B')
+[2026-12-06T08:34:44.437Z]    |                                                                                                     ^^^^^^^^
+[2026-12-06T08:34:44.437Z] 42 |     trPr = t.rows[0]._tr.get_or_add_trPr(); repeat = OxmlElement('w:tblHeader'); repeat.set(qn('w:val'),'true'); trPr.append(repeat)
+[2026-12-06T08:34:44.437Z] 43 |     for row in rows:
+[2026-12-06T08:34:44.437Z]    |
+[2026-12-06T08:34:44.437Z] 
+[2026-12-06T08:34:44.437Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.437Z]   --> tmp/final-report/build_report.py:42:43
+[2026-12-06T08:34:44.437Z]    |
+[2026-12-06T08:34:44.437Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.437Z] 41 |         set_cell_text(t.rows[0].cells[i], h, True, (255,255,255), size); shade(t.rows[0].cells[i], '24476B')
+[2026-12-06T08:34:44.437Z] 42 |     trPr = t.rows[0]._tr.get_or_add_trPr(); repeat = OxmlElement('w:tblHeader'); repeat.set(qn('w:val'),'true'); trPr.append(repeat)
+[2026-12-06T08:34:44.438Z]    |                                           ^
+[2026-12-06T08:34:44.438Z] 43 |     for row in rows:
+[2026-12-06T08:34:44.438Z] 44 |         cells=t.add_row().cells
+[2026-12-06T08:34:44.438Z]    |
+[2026-12-06T08:34:44.439Z] 
+[2026-12-06T08:34:44.439Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.439Z]   --> tmp/final-report/build_report.py:42:80
+[2026-12-06T08:34:44.439Z]    |
+[2026-12-06T08:34:44.439Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.440Z] 41 |         set_cell_text(t.rows[0].cells[i], h, True, (255,255,255), size); shade(t.rows[0].cells[i], '24476B')
+[2026-12-06T08:34:44.440Z] 42 |     trPr = t.rows[0]._tr.get_or_add_trPr(); repeat = OxmlElement('w:tblHeader'); repeat.set(qn('w:val'),'true'); trPr.append(repeat)
+[2026-12-06T08:34:44.440Z]    |                                                                                ^
+[2026-12-06T08:34:44.440Z] 43 |     for row in rows:
+[2026-12-06T08:34:44.440Z] 44 |         cells=t.add_row().cells
+[2026-12-06T08:34:44.440Z]    |
+[2026-12-06T08:34:44.440Z] 
+[2026-12-06T08:34:44.440Z] E501 Line too long (132 > 100)
+[2026-12-06T08:34:44.440Z]   --> tmp/final-report/build_report.py:42:101
+[2026-12-06T08:34:44.440Z]    |
+[2026-12-06T08:34:44.440Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.440Z] 41 |         set_cell_text(t.rows[0].cells[i], h, True, (255,255,255), size); shade(t.rows[0].cells[i], '24476B')
+[2026-12-06T08:34:44.440Z] 42 |     trPr = t.rows[0]._tr.get_or_add_trPr(); repeat = OxmlElement('w:tblHeader'); repeat.set(qn('w:val'),'true'); trPr.append(repeat)
+[2026-12-06T08:34:44.440Z]    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.440Z] 43 |     for row in rows:
+[2026-12-06T08:34:44.440Z] 44 |         cells=t.add_row().cells
+[2026-12-06T08:34:44.440Z]    |
+[2026-12-06T08:34:44.440Z] 
+[2026-12-06T08:34:44.440Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.440Z]   --> tmp/final-report/build_report.py:42:112
+[2026-12-06T08:34:44.440Z]    |
+[2026-12-06T08:34:44.440Z] 40 |     for i,h in enumerate(headers):
+[2026-12-06T08:34:44.440Z] 41 |         set_cell_text(t.rows[0].cells[i], h, True, (255,255,255), size); shade(t.rows[0].cells[i], '24476B')
+[2026-12-06T08:34:44.440Z] 42 |     trPr = t.rows[0]._tr.get_or_add_trPr(); repeat = OxmlElement('w:tblHeader'); repeat.set(qn('w:val'),'true'); trPr.append(repeat)
+[2026-12-06T08:34:44.440Z]    |                                                                                                                ^
+[2026-12-06T08:34:44.440Z] 43 |     for row in rows:
+[2026-12-06T08:34:44.440Z] 44 |         cells=t.add_row().cells
+[2026-12-06T08:34:44.440Z]    |
+[2026-12-06T08:34:44.440Z] 
+[2026-12-06T08:34:44.440Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.440Z]   --> tmp/final-report/build_report.py:47:32
+[2026-12-06T08:34:44.440Z]    |
+[2026-12-06T08:34:44.440Z] 45 |         for i,val in enumerate(row):
+[2026-12-06T08:34:44.441Z] 46 |             set_cell_text(cells[i],val,size=size)
+[2026-12-06T08:34:44.441Z] 47 |             if len(t.rows)%2==0: shade(cells[i], 'EEF3F8')
+[2026-12-06T08:34:44.441Z]    |                                ^
+[2026-12-06T08:34:44.441Z] 48 |     if widths:
+[2026-12-06T08:34:44.441Z] 49 |         for row in t.rows:
+[2026-12-06T08:34:44.441Z]    |
+[2026-12-06T08:34:44.441Z] 
+[2026-12-06T08:34:44.441Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.441Z]   --> tmp/final-report/build_report.py:50:41
+[2026-12-06T08:34:44.441Z]    |
+[2026-12-06T08:34:44.441Z] 48 |     if widths:
+[2026-12-06T08:34:44.441Z] 49 |         for row in t.rows:
+[2026-12-06T08:34:44.441Z] 50 |             for i,w in enumerate(widths): row.cells[i].width = Inches(w)
+[2026-12-06T08:34:44.441Z]    |                                         ^
+[2026-12-06T08:34:44.441Z] 51 |     doc.add_paragraph().paragraph_format.space_after = Pt(1)
+[2026-12-06T08:34:44.441Z] 52 |     return t
+[2026-12-06T08:34:44.441Z]    |
+[2026-12-06T08:34:44.441Z] 
+[2026-12-06T08:34:44.441Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.441Z]   --> tmp/final-report/build_report.py:56:49
+[2026-12-06T08:34:44.441Z]    |
+[2026-12-06T08:34:44.441Z] 54 | def add_bullets(doc, items):
+[2026-12-06T08:34:44.441Z] 55 |     for item in items:
+[2026-12-06T08:34:44.441Z] 56 |         p=doc.add_paragraph(style='List Bullet'); p.paragraph_format.space_after=Pt(2); p.add_run(item)
+[2026-12-06T08:34:44.441Z]    |                                                 ^
+[2026-12-06T08:34:44.441Z] 57 |
+[2026-12-06T08:34:44.441Z] 58 | def add_numbered(doc, items):
+[2026-12-06T08:34:44.441Z]    |
+[2026-12-06T08:34:44.441Z] 
+[2026-12-06T08:34:44.441Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.442Z]   --> tmp/final-report/build_report.py:56:87
+[2026-12-06T08:34:44.442Z]    |
+[2026-12-06T08:34:44.442Z] 54 | def add_bullets(doc, items):
+[2026-12-06T08:34:44.442Z] 55 |     for item in items:
+[2026-12-06T08:34:44.442Z] 56 |         p=doc.add_paragraph(style='List Bullet'); p.paragraph_format.space_after=Pt(2); p.add_run(item)
+[2026-12-06T08:34:44.442Z]    |                                                                                       ^
+[2026-12-06T08:34:44.442Z] 57 |
+[2026-12-06T08:34:44.442Z] 58 | def add_numbered(doc, items):
+[2026-12-06T08:34:44.442Z]    |
+[2026-12-06T08:34:44.442Z] 
+[2026-12-06T08:34:44.442Z] E501 Line too long (103 > 100)
+[2026-12-06T08:34:44.442Z]   --> tmp/final-report/build_report.py:56:101
+[2026-12-06T08:34:44.442Z]    |
+[2026-12-06T08:34:44.442Z] 54 | def add_bullets(doc, items):
+[2026-12-06T08:34:44.442Z] 55 |     for item in items:
+[2026-12-06T08:34:44.443Z] 56 |         p=doc.add_paragraph(style='List Bullet'); p.paragraph_format.space_after=Pt(2); p.add_run(item)
+[2026-12-06T08:34:44.443Z]    |                                                                                                     ^^^
+[2026-12-06T08:34:44.443Z] 57 |
+[2026-12-06T08:34:44.443Z] 58 | def add_numbered(doc, items):
+[2026-12-06T08:34:44.443Z]    |
+[2026-12-06T08:34:44.443Z] 
+[2026-12-06T08:34:44.443Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.443Z]   --> tmp/final-report/build_report.py:60:49
+[2026-12-06T08:34:44.443Z]    |
+[2026-12-06T08:34:44.443Z] 58 | def add_numbered(doc, items):
+[2026-12-06T08:34:44.443Z] 59 |     for item in items:
+[2026-12-06T08:34:44.443Z] 60 |         p=doc.add_paragraph(style='List Number'); p.paragraph_format.space_after=Pt(2); p.add_run(item)
+[2026-12-06T08:34:44.443Z]    |                                                 ^
+[2026-12-06T08:34:44.444Z] 61 |
+[2026-12-06T08:34:44.444Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.444Z]    |
+[2026-12-06T08:34:44.444Z] 
+[2026-12-06T08:34:44.444Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.444Z]   --> tmp/final-report/build_report.py:60:87
+[2026-12-06T08:34:44.444Z]    |
+[2026-12-06T08:34:44.444Z] 58 | def add_numbered(doc, items):
+[2026-12-06T08:34:44.444Z] 59 |     for item in items:
+[2026-12-06T08:34:44.444Z] 60 |         p=doc.add_paragraph(style='List Number'); p.paragraph_format.space_after=Pt(2); p.add_run(item)
+[2026-12-06T08:34:44.444Z]    |                                                                                       ^
+[2026-12-06T08:34:44.444Z] 61 |
+[2026-12-06T08:34:44.444Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.444Z]    |
+[2026-12-06T08:34:44.444Z] 
+[2026-12-06T08:34:44.444Z] E501 Line too long (103 > 100)
+[2026-12-06T08:34:44.444Z]   --> tmp/final-report/build_report.py:60:101
+[2026-12-06T08:34:44.444Z]    |
+[2026-12-06T08:34:44.444Z] 58 | def add_numbered(doc, items):
+[2026-12-06T08:34:44.444Z] 59 |     for item in items:
+[2026-12-06T08:34:44.444Z] 60 |         p=doc.add_paragraph(style='List Number'); p.paragraph_format.space_after=Pt(2); p.add_run(item)
+[2026-12-06T08:34:44.444Z]    |                                                                                                     ^^^
+[2026-12-06T08:34:44.445Z] 61 |
+[2026-12-06T08:34:44.445Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.445Z]    |
+[2026-12-06T08:34:44.445Z] 
+[2026-12-06T08:34:44.445Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.445Z]   --> tmp/final-report/build_report.py:63:26
+[2026-12-06T08:34:44.445Z]    |
+[2026-12-06T08:34:44.445Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.445Z] 63 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(6)
+[2026-12-06T08:34:44.445Z]    |                          ^
+[2026-12-06T08:34:44.445Z] 64 |     r=p.add_run(text); r.italic=True; r.font.size=Pt(9); r.font.color.rgb=RGBColor(89,104,122)
+[2026-12-06T08:34:44.445Z]    |
+[2026-12-06T08:34:44.445Z] 
+[2026-12-06T08:34:44.445Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.445Z]   --> tmp/final-report/build_report.py:63:65
+[2026-12-06T08:34:44.445Z]    |
+[2026-12-06T08:34:44.445Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.445Z] 63 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(6)
+[2026-12-06T08:34:44.445Z]    |                                                                 ^
+[2026-12-06T08:34:44.445Z] 64 |     r=p.add_run(text); r.italic=True; r.font.size=Pt(9); r.font.color.rgb=RGBColor(89,104,122)
+[2026-12-06T08:34:44.445Z]    |
+[2026-12-06T08:34:44.445Z] 
+[2026-12-06T08:34:44.445Z] E501 Line too long (102 > 100)
+[2026-12-06T08:34:44.445Z]   --> tmp/final-report/build_report.py:63:101
+[2026-12-06T08:34:44.445Z]    |
+[2026-12-06T08:34:44.445Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.446Z] 63 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(6)
+[2026-12-06T08:34:44.446Z]    |                                                                                                     ^^
+[2026-12-06T08:34:44.446Z] 64 |     r=p.add_run(text); r.italic=True; r.font.size=Pt(9); r.font.color.rgb=RGBColor(89,104,122)
+[2026-12-06T08:34:44.446Z]    |
+[2026-12-06T08:34:44.446Z] 
+[2026-12-06T08:34:44.446Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.446Z]   --> tmp/final-report/build_report.py:64:22
+[2026-12-06T08:34:44.447Z]    |
+[2026-12-06T08:34:44.447Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.448Z] 63 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(6)
+[2026-12-06T08:34:44.448Z] 64 |     r=p.add_run(text); r.italic=True; r.font.size=Pt(9); r.font.color.rgb=RGBColor(89,104,122)
+[2026-12-06T08:34:44.448Z]    |                      ^
+[2026-12-06T08:34:44.448Z] 65 |
+[2026-12-06T08:34:44.448Z] 66 | def add_fig(doc, img, width=6.25, label=''):
+[2026-12-06T08:34:44.448Z]    |
+[2026-12-06T08:34:44.448Z] 
+[2026-12-06T08:34:44.448Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.448Z]   --> tmp/final-report/build_report.py:64:37
+[2026-12-06T08:34:44.448Z]    |
+[2026-12-06T08:34:44.448Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.448Z] 63 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(6)
+[2026-12-06T08:34:44.448Z] 64 |     r=p.add_run(text); r.italic=True; r.font.size=Pt(9); r.font.color.rgb=RGBColor(89,104,122)
+[2026-12-06T08:34:44.448Z]    |                                     ^
+[2026-12-06T08:34:44.448Z] 65 |
+[2026-12-06T08:34:44.449Z] 66 | def add_fig(doc, img, width=6.25, label=''):
+[2026-12-06T08:34:44.449Z]    |
+[2026-12-06T08:34:44.449Z] 
+[2026-12-06T08:34:44.449Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.449Z]   --> tmp/final-report/build_report.py:64:56
+[2026-12-06T08:34:44.449Z]    |
+[2026-12-06T08:34:44.449Z] 62 | def caption(doc, text):
+[2026-12-06T08:34:44.449Z] 63 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(6)
+[2026-12-06T08:34:44.449Z] 64 |     r=p.add_run(text); r.italic=True; r.font.size=Pt(9); r.font.color.rgb=RGBColor(89,104,122)
+[2026-12-06T08:34:44.449Z]    |                                                        ^
+[2026-12-06T08:34:44.449Z] 65 |
+[2026-12-06T08:34:44.449Z] 66 | def add_fig(doc, img, width=6.25, label=''):
+[2026-12-06T08:34:44.449Z]    |
+[2026-12-06T08:34:44.449Z] 
+[2026-12-06T08:34:44.449Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.449Z]   --> tmp/final-report/build_report.py:67:26
+[2026-12-06T08:34:44.449Z]    |
+[2026-12-06T08:34:44.449Z] 66 | def add_fig(doc, img, width=6.25, label=''):
+[2026-12-06T08:34:44.449Z] 67 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(2)
+[2026-12-06T08:34:44.449Z]    |                          ^
+[2026-12-06T08:34:44.449Z] 68 |     p.add_run().add_picture(str(img), width=Inches(width))
+[2026-12-06T08:34:44.449Z] 69 |     if label: caption(doc,label)
+[2026-12-06T08:34:44.449Z]    |
+[2026-12-06T08:34:44.449Z] 
+[2026-12-06T08:34:44.449Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.450Z]   --> tmp/final-report/build_report.py:67:65
+[2026-12-06T08:34:44.450Z]    |
+[2026-12-06T08:34:44.450Z] 66 | def add_fig(doc, img, width=6.25, label=''):
+[2026-12-06T08:34:44.450Z] 67 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(2)
+[2026-12-06T08:34:44.450Z]    |                                                                 ^
+[2026-12-06T08:34:44.450Z] 68 |     p.add_run().add_picture(str(img), width=Inches(width))
+[2026-12-06T08:34:44.450Z] 69 |     if label: caption(doc,label)
+[2026-12-06T08:34:44.450Z]    |
+[2026-12-06T08:34:44.450Z] 
+[2026-12-06T08:34:44.450Z] E501 Line too long (102 > 100)
+[2026-12-06T08:34:44.450Z]   --> tmp/final-report/build_report.py:67:101
+[2026-12-06T08:34:44.450Z]    |
+[2026-12-06T08:34:44.450Z] 66 | def add_fig(doc, img, width=6.25, label=''):
+[2026-12-06T08:34:44.450Z] 67 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(2)
+[2026-12-06T08:34:44.450Z]    |                                                                                                     ^^
+[2026-12-06T08:34:44.450Z] 68 |     p.add_run().add_picture(str(img), width=Inches(width))
+[2026-12-06T08:34:44.450Z] 69 |     if label: caption(doc,label)
+[2026-12-06T08:34:44.450Z]    |
+[2026-12-06T08:34:44.450Z] 
+[2026-12-06T08:34:44.450Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.450Z]   --> tmp/final-report/build_report.py:69:13
+[2026-12-06T08:34:44.451Z]    |
+[2026-12-06T08:34:44.451Z] 67 |     p=doc.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.space_after=Pt(2)
+[2026-12-06T08:34:44.451Z] 68 |     p.add_run().add_picture(str(img), width=Inches(width))
+[2026-12-06T08:34:44.451Z] 69 |     if label: caption(doc,label)
+[2026-12-06T08:34:44.451Z]    |             ^
+[2026-12-06T08:34:44.451Z] 70 |
+[2026-12-06T08:34:44.451Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.451Z]    |
+[2026-12-06T08:34:44.451Z] 
+[2026-12-06T08:34:44.451Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.451Z]   --> tmp/final-report/build_report.py:72:26
+[2026-12-06T08:34:44.451Z]    |
+[2026-12-06T08:34:44.452Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.452Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.452Z]    |                          ^
+[2026-12-06T08:34:44.452Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.452Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.452Z]    |
+[2026-12-06T08:34:44.452Z] 
+[2026-12-06T08:34:44.452Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.452Z]   --> tmp/final-report/build_report.py:72:64
+[2026-12-06T08:34:44.452Z]    |
+[2026-12-06T08:34:44.452Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.452Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.452Z]    |                                                                ^
+[2026-12-06T08:34:44.452Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.452Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.452Z]    |
+[2026-12-06T08:34:44.452Z] 
+[2026-12-06T08:34:44.452Z] E501 Line too long (101 > 100)
+[2026-12-06T08:34:44.452Z]   --> tmp/final-report/build_report.py:72:101
+[2026-12-06T08:34:44.453Z]    |
+[2026-12-06T08:34:44.453Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.453Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.453Z]    |                                                                                                     ^
+[2026-12-06T08:34:44.453Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.453Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.453Z]    |
+[2026-12-06T08:34:44.453Z] 
+[2026-12-06T08:34:44.453Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.453Z]   --> tmp/final-report/build_report.py:73:46
+[2026-12-06T08:34:44.453Z]    |
+[2026-12-06T08:34:44.453Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.454Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.454Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.454Z]    |                                              ^
+[2026-12-06T08:34:44.454Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.454Z] 75 |     return p
+[2026-12-06T08:34:44.454Z]    |
+[2026-12-06T08:34:44.455Z] 
+[2026-12-06T08:34:44.455Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.455Z]   --> tmp/final-report/build_report.py:73:77
+[2026-12-06T08:34:44.455Z]    |
+[2026-12-06T08:34:44.455Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.455Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.455Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.455Z]    |                                                                             ^
+[2026-12-06T08:34:44.455Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.455Z] 75 |     return p
+[2026-12-06T08:34:44.455Z]    |
+[2026-12-06T08:34:44.455Z] 
+[2026-12-06T08:34:44.455Z] E501 Line too long (109 > 100)
+[2026-12-06T08:34:44.455Z]   --> tmp/final-report/build_report.py:73:101
+[2026-12-06T08:34:44.455Z]    |
+[2026-12-06T08:34:44.455Z] 71 | def paragraph(doc,text='',boldlead=None):
+[2026-12-06T08:34:44.455Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.455Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.456Z]    |                                                                                                     ^^^^^^^^^
+[2026-12-06T08:34:44.456Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.456Z] 75 |     return p
+[2026-12-06T08:34:44.456Z]    |
+[2026-12-06T08:34:44.456Z] 
+[2026-12-06T08:34:44.456Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.456Z]   --> tmp/final-report/build_report.py:74:9
+[2026-12-06T08:34:44.456Z]    |
+[2026-12-06T08:34:44.456Z] 72 |     p=doc.add_paragraph(); p.paragraph_format.space_after=Pt(5); p.paragraph_format.line_spacing=1.06
+[2026-12-06T08:34:44.456Z] 73 |     if boldlead and text.startswith(boldlead): p.add_run(boldlead).bold=True; p.add_run(text[len(boldlead):])
+[2026-12-06T08:34:44.456Z] 74 |     else: p.add_run(text)
+[2026-12-06T08:34:44.456Z]    |         ^
+[2026-12-06T08:34:44.456Z] 75 |     return p
+[2026-12-06T08:34:44.456Z]    |
+[2026-12-06T08:34:44.456Z] 
+[2026-12-06T08:34:44.456Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.456Z]   --> tmp/final-report/build_report.py:79:22
+[2026-12-06T08:34:44.456Z]    |
+[2026-12-06T08:34:44.456Z] 77 | def configure_fragment():
+[2026-12-06T08:34:44.456Z] 78 |     d=Document()
+[2026-12-06T08:34:44.456Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.456Z]    |                      ^
+[2026-12-06T08:34:44.456Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.457Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.457Z]    |
+[2026-12-06T08:34:44.457Z] 
+[2026-12-06T08:34:44.457Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.457Z]   --> tmp/final-report/build_report.py:79:50
+[2026-12-06T08:34:44.457Z]    |
+[2026-12-06T08:34:44.457Z] 77 | def configure_fragment():
+[2026-12-06T08:34:44.457Z] 78 |     d=Document()
+[2026-12-06T08:34:44.457Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.457Z]    |                                                  ^
+[2026-12-06T08:34:44.457Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.457Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.457Z]    |
+[2026-12-06T08:34:44.457Z] 
+[2026-12-06T08:34:44.457Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.457Z]   --> tmp/final-report/build_report.py:79:81
+[2026-12-06T08:34:44.457Z]    |
+[2026-12-06T08:34:44.457Z] 77 | def configure_fragment():
+[2026-12-06T08:34:44.457Z] 78 |     d=Document()
+[2026-12-06T08:34:44.457Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.458Z]    |                                                                                 ^
+[2026-12-06T08:34:44.458Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.458Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.458Z]    |
+[2026-12-06T08:34:44.458Z] 
+[2026-12-06T08:34:44.458Z] E501 Line too long (139 > 100)
+[2026-12-06T08:34:44.458Z]   --> tmp/final-report/build_report.py:79:101
+[2026-12-06T08:34:44.458Z]    |
+[2026-12-06T08:34:44.458Z] 77 | …
+[2026-12-06T08:34:44.458Z] 78 | …
+[2026-12-06T08:34:44.458Z] 79 | …c.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches(0.9)
+[2026-12-06T08:34:44.458Z]    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.458Z] 80 | …bri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.458Z] 81 | …
+[2026-12-06T08:34:44.458Z]    |
+[2026-12-06T08:34:44.458Z] 
+[2026-12-06T08:34:44.458Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.458Z]   --> tmp/final-report/build_report.py:79:110
+[2026-12-06T08:34:44.458Z]    |
+[2026-12-06T08:34:44.458Z] 77 | def configure_fragment():
+[2026-12-06T08:34:44.459Z] 78 |     d=Document()
+[2026-12-06T08:34:44.459Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.459Z]    |                                                                                                              ^
+[2026-12-06T08:34:44.459Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.459Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.459Z]    |
+[2026-12-06T08:34:44.459Z] 
+[2026-12-06T08:34:44.459Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.459Z]   --> tmp/final-report/build_report.py:80:30
+[2026-12-06T08:34:44.460Z]    |
+[2026-12-06T08:34:44.460Z] 78 |     d=Document()
+[2026-12-06T08:34:44.460Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.460Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.460Z]    |                              ^
+[2026-12-06T08:34:44.460Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.460Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.460Z]    |
+[2026-12-06T08:34:44.460Z] 
+[2026-12-06T08:34:44.460Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.460Z]   --> tmp/final-report/build_report.py:80:58
+[2026-12-06T08:34:44.460Z]    |
+[2026-12-06T08:34:44.460Z] 78 |     d=Document()
+[2026-12-06T08:34:44.460Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.460Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.460Z]    |                                                          ^
+[2026-12-06T08:34:44.460Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.460Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.460Z]    |
+[2026-12-06T08:34:44.460Z] 
+[2026-12-06T08:34:44.460Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.460Z]   --> tmp/final-report/build_report.py:80:83
+[2026-12-06T08:34:44.460Z]    |
+[2026-12-06T08:34:44.460Z] 78 |     d=Document()
+[2026-12-06T08:34:44.460Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.461Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.461Z]    |                                                                                   ^
+[2026-12-06T08:34:44.461Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.461Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.461Z]    |
+[2026-12-06T08:34:44.461Z] 
+[2026-12-06T08:34:44.461Z] E501 Line too long (124 > 100)
+[2026-12-06T08:34:44.461Z]   --> tmp/final-report/build_report.py:80:101
+[2026-12-06T08:34:44.462Z]    |
+[2026-12-06T08:34:44.462Z] 78 |     d=Document()
+[2026-12-06T08:34:44.464Z] 79 |     sec=d.sections[0]; sec.top_margin=Inches(0.8); sec.bottom_margin=Inches(0.8); sec.left_margin=Inches(0.9); sec.right_margin=Inches…
+[2026-12-06T08:34:44.464Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.464Z]    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.464Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.464Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.464Z]    |
+[2026-12-06T08:34:44.465Z] 
+[2026-12-06T08:34:44.465Z] E501 Line too long (115 > 100)
+[2026-12-06T08:34:44.465Z]   --> tmp/final-report/build_report.py:82:101
+[2026-12-06T08:34:44.465Z]    |
+[2026-12-06T08:34:44.465Z] 80 |     normal=d.styles['Normal']; normal.font.name='Calibri'; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor(35,45,58)
+[2026-12-06T08:34:44.465Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.465Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.465Z]    |                                                                                                     ^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.465Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.465Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.465Z]    |
+[2026-12-06T08:34:44.465Z] 
+[2026-12-06T08:34:44.465Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.465Z]   --> tmp/final-report/build_report.py:83:24
+[2026-12-06T08:34:44.465Z]    |
+[2026-12-06T08:34:44.465Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.465Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.465Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.465Z]    |                        ^
+[2026-12-06T08:34:44.465Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.465Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.465Z]    |
+[2026-12-06T08:34:44.465Z] 
+[2026-12-06T08:34:44.466Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.466Z]   --> tmp/final-report/build_report.py:83:47
+[2026-12-06T08:34:44.466Z]    |
+[2026-12-06T08:34:44.466Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.466Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.466Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.466Z]    |                                               ^
+[2026-12-06T08:34:44.466Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.466Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.466Z]    |
+[2026-12-06T08:34:44.466Z] 
+[2026-12-06T08:34:44.466Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.466Z]   --> tmp/final-report/build_report.py:83:69
+[2026-12-06T08:34:44.466Z]    |
+[2026-12-06T08:34:44.466Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.466Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.466Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.466Z]    |                                                                     ^
+[2026-12-06T08:34:44.466Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.466Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.466Z]    |
+[2026-12-06T08:34:44.466Z] 
+[2026-12-06T08:34:44.466Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.466Z]   --> tmp/final-report/build_report.py:83:87
+[2026-12-06T08:34:44.466Z]    |
+[2026-12-06T08:34:44.466Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.466Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.466Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.466Z]    |                                                                                       ^
+[2026-12-06T08:34:44.466Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.466Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.467Z]    |
+[2026-12-06T08:34:44.467Z] 
+[2026-12-06T08:34:44.467Z] E501 Line too long (121 > 100)
+[2026-12-06T08:34:44.467Z]   --> tmp/final-report/build_report.py:83:101
+[2026-12-06T08:34:44.467Z]    |
+[2026-12-06T08:34:44.467Z] 81 |     normal.paragraph_format.space_after=Pt(5)
+[2026-12-06T08:34:44.467Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.467Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.467Z]    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.467Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.467Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.467Z]    |
+[2026-12-06T08:34:44.467Z] 
+[2026-12-06T08:34:44.467Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.467Z]   --> tmp/final-report/build_report.py:84:47
+[2026-12-06T08:34:44.467Z]    |
+[2026-12-06T08:34:44.467Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.467Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.467Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.467Z]    |                                               ^
+[2026-12-06T08:34:44.467Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.467Z] 86 |     paragraph(d,'This project delivers an evidence-grounded idea generation and validation system. A user supplies a profile and goal;…
+[2026-12-06T08:34:44.467Z]    |
+[2026-12-06T08:34:44.467Z] 
+[2026-12-06T08:34:44.467Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.467Z]   --> tmp/final-report/build_report.py:84:87
+[2026-12-06T08:34:44.467Z]    |
+[2026-12-06T08:34:44.467Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.467Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.468Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.468Z]    |                                                                                       ^
+[2026-12-06T08:34:44.468Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.468Z] 86 |     paragraph(d,'This project delivers an evidence-grounded idea generation and validation system. A user supplies a profile and goal;…
+[2026-12-06T08:34:44.468Z]    |
+[2026-12-06T08:34:44.468Z] 
+[2026-12-06T08:34:44.468Z] E501 Line too long (124 > 100)
+[2026-12-06T08:34:44.468Z]   --> tmp/final-report/build_report.py:84:101
+[2026-12-06T08:34:44.468Z]    |
+[2026-12-06T08:34:44.468Z] 82 |     for sty,size,color in [('Heading 1',16,(47,84,150)),('Heading 2',13,(47,84,150)),('Heading 3',11,(36,71,107))]:
+[2026-12-06T08:34:44.468Z] 83 |         s=d.styles[sty]; s.font.name='Calibri'; s.font.size=Pt(size); s.font.bold=True; s.font.color.rgb=RGBColor(*color)
+[2026-12-06T08:34:44.468Z] 84 |         s.paragraph_format.keep_with_next=True; s.paragraph_format.space_before=Pt(10); s.paragraph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.469Z]    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.469Z] 85 |     d.add_heading('Executive Summary',level=1)
+[2026-12-06T08:34:44.469Z] 86 |     paragraph(d,'This project delivers an evidence-grounded idea generation and validation system. A user supplies a profile and goal;…
+[2026-12-06T08:34:44.469Z]    |
+[2026-12-06T08:34:44.469Z] 
+[2026-12-06T08:34:44.469Z] E501 Line too long (578 > 100)
+[2026-12-06T08:34:44.469Z]   --> tmp/final-report/build_report.py:86:101
+[2026-12-06T08:34:44.469Z]    |
+[2026-12-06T08:34:44.469Z] 84 | …raph_format.space_after=Pt(4)
+[2026-12-06T08:34:44.469Z] 85 | …
+[2026-12-06T08:34:44.469Z] 86 | …em. A user supplies a profile and goal; the servic…ict logic, critic, and AgenticOps controls.')
+[2026-12-06T08:34:44.469Z]    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.469Z] 87 | …nd YC. On 22 labeled queries, hybrid retrieval achieved Recall@5 1.00 and MRR@5 1.00; a repeat ingestion added zero cards. Verdict evaluation used 30 ideas independently labeled by both members (20 tuning, 10 held out). Accuracy rose from 0.30 to 0.35 on train but stayed at 0.10 on holdout, so the tuned weights were not promoted. A QLoRA scorer was trained on a Colab Tesla T4 and compared against base and hosted backends on 78 human-reviewed scoring rows. Fine-tuning improved several…
+[2026-12-06T08:34:44.469Z] 88 | …QL, Redis, and Qdrant were healthy; the UI returned HTTP 200 through port-forward; policy checks showed internet access blocked for Gateway and available to Tools; and a failed image rollout was rolled back successfully. These measurements are point-in-time verification, not a load or production-availability study. The report records remaining limitations, including small verdict holdout performance, a high hosted-model error rate, missing screenshot evidence, and unsigned contributi…
+[2026-12-06T08:34:44.470Z]    |
+[2026-12-06T08:34:44.470Z] 
+[2026-12-06T08:34:44.470Z] E501 Line too long (643 > 100)
+[2026-12-06T08:34:44.470Z]   --> tmp/final-report/build_report.py:87:101
+[2026-12-06T08:34:44.470Z]    |
+[2026-12-06T08:34:44.470Z] 85 | …
+[2026-12-06T08:34:44.470Z] 86 | …em. A user supplies a profile and goal; the service workflow collects public signals, retrieves relevant knowledge, drafts and scores an idea, applies deterministic decision gates, and returns a verdict with evidence and trace records. The implementation includes a React web client, API gateway and persistence, orchestrator, ingestion and research tools, a retrieval knowledge base, analyst and idea agents, scoring and validators, verdict logic, critic, and AgenticOps controls.')
+[2026-12-06T08:34:44.470Z] 87 | …nd YC. On 22 labeled queries, hybrid retrieval ach…ly, while absolute agreement remained weak.')
+[2026-12-06T08:34:44.470Z]    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.470Z] 88 | …QL, Redis, and Qdrant were healthy; the UI returned HTTP 200 through port-forward; policy checks showed internet access blocked for Gateway and available to Tools; and a failed image rollout was rolled back successfully. These measurements are point-in-time verification, not a load or production-availability study. The report records remaining limitations, including small verdict holdout performance, a high hosted-model error rate, missing screenshot evidence, and unsigned contribution/time records.')
+[2026-12-06T08:34:44.470Z] 89 | …
+[2026-12-06T08:34:44.470Z]    |
+[2026-12-06T08:34:44.470Z] 
+[2026-12-06T08:34:44.470Z] E501 Line too long (601 > 100)
+[2026-12-06T08:34:44.470Z]   --> tmp/final-report/build_report.py:88:101
+[2026-12-06T08:34:44.470Z]    |
+[2026-12-06T08:34:44.471Z] 86 | …em. A user supplies a profile and goal; the service workflow collects public signals, retrieves relevant knowledge, drafts and scores an idea, applies deterministic decision gates, and returns a verdict with evidence and trace records. The implementation includes a React web client, API gateway and persistence, orchestrator, ingestion and research tools, a retrieval knowledge base, analyst and idea agents, scoring and validators, verdict logic, critic, and AgenticOps controls.')
+[2026-12-06T08:34:44.471Z] 87 | …nd YC. On 22 labeled queries, hybrid retrieval achieved Recall@5 1.00 and MRR@5 1.00; a repeat ingestion added zero cards. Verdict evaluation used 30 ideas independently labeled by both members (20 tuning, 10 held out). Accuracy rose from 0.30 to 0.35 on train but stayed at 0.10 on holdout, so the tuned weights were not promoted. A QLoRA scorer was trained on a Colab Tesla T4 and compared against base and hosted backends on 78 human-reviewed scoring rows. Fine-tuning improved several metrics modestly, whil…
+[2026-12-06T08:34:44.471Z] 88 | …QL, Redis, and Qdrant were healthy; the UI returne…ce, and unsigned contribution/time records.')
+[2026-12-06T08:34:44.471Z]    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.471Z] 89 | …
+[2026-12-06T08:34:44.471Z] 90 | …
+[2026-12-06T08:34:44.471Z]    |
+[2026-12-06T08:34:44.471Z] 
+[2026-12-06T08:34:44.471Z] E501 Line too long (498 > 100)
+[2026-12-06T08:34:44.471Z]   --> tmp/final-report/build_report.py:98:101
+[2026-12-06T08:34:44.471Z]    |
+[2026-12-06T08:34:44.471Z] 97 | …
+[2026-12-06T08:34:44.471Z] 98 | …inst evidence, explains a GO / PIVOT / NO-GO decis…plementation and measured artifacts. [1, 2]')
+[2026-12-06T08:34:44.471Z]    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.471Z] 99 | …e not met, rather than treating missing data as a positive signal. Public internet access is centralized in the tools service; retrieved text is treated as untrusted input and sanitized before downstream use. This is a course-project prototype and its evaluation limits are stated in Section 9.')
+[2026-12-06T08:34:44.471Z]    |
+[2026-12-06T08:34:44.471Z] 
+[2026-12-06T08:34:44.471Z] E501 Line too long (391 > 100)
+[2026-12-06T08:34:44.471Z]    --> tmp/final-report/build_report.py:99:101
+[2026-12-06T08:34:44.471Z]     |
+[2026-12-06T08:34:44.471Z]  97 | …
+[2026-12-06T08:34:44.471Z]  98 | …inst evidence, explains a GO / PIVOT / NO-GO decision, and exposes the workflow through a usable application. The evaluation criteria also emphasize a multi-source knowledge base, reproducible scoring and verdict evaluation, model fine-tuning, traceability and safety, CI/CD, and a container-orchestra…
+[2026-12-06T08:34:44.471Z]  99 | …e not met, rather than treating missing data as a…evaluation limits are stated in Section 9.')
+[2026-12-06T08:34:44.471Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.471Z] 100 | …
+[2026-12-06T08:34:44.471Z] 101 | …
+[2026-12-06T08:34:44.471Z]     |
+[2026-12-06T08:34:44.471Z] 
+[2026-12-06T08:34:44.471Z] E501 Line too long (573 > 100)
+[2026-12-06T08:34:44.472Z]    --> tmp/final-report/build_report.py:102:101
+[2026-12-06T08:34:44.472Z]     |
+[2026-12-06T08:34:44.472Z] 101 | …
+[2026-12-06T08:34:44.472Z] 102 | …t to the orchestrator. Scouts and tools collect s…ts, and evaluation signals across the run.')
+[2026-12-06T08:34:44.472Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.472Z] 103 | …M5 Tools in the Kubernetes policy.')
+[2026-12-06T08:34:44.472Z] 104 | …
+[2026-12-06T08:34:44.472Z]     |
+[2026-12-06T08:34:44.472Z] 
+[2026-12-06T08:34:44.472Z] E501 Line too long (131 > 100)
+[2026-12-06T08:34:44.472Z]    --> tmp/final-report/build_report.py:103:101
+[2026-12-06T08:34:44.472Z]     |
+[2026-12-06T08:34:44.472Z] 101 | …flows',level=1)
+[2026-12-06T08:34:44.472Z] 102 | …he web UI and gateway, then passes the request to the orchestrator. Scouts and tools collect source material; the KB indexes and ret…
+[2026-12-06T08:34:44.472Z] 103 | …dence flow; internet egress is restricted to M5 Tools in the Kubernetes policy.')
+[2026-12-06T08:34:44.472Z]     |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.472Z] 104 | …
+[2026-12-06T08:34:44.472Z] 105 | …cover / Validate requests, API boundary, persistence and history'],
+[2026-12-06T08:34:44.472Z]     |
+[2026-12-06T08:34:44.472Z] 
+[2026-12-06T08:34:44.473Z] E501 Line too long (117 > 100)
+[2026-12-06T08:34:44.473Z]    --> tmp/final-report/build_report.py:105:101
+[2026-12-06T08:34:44.473Z]     |
+[2026-12-06T08:34:44.473Z] 103 |     add_fig(d,ARCH,6.25,'Figure 1. Service and evidence flow; internet egress is restricted to M5 Tools in the Kubernetes policy.')
+[2026-12-06T08:34:44.473Z] 104 |     add_table(d,['Layer','Responsibilities'],[
+[2026-12-06T08:34:44.473Z] 105 |       ['M1–M2: UI and gateway','Profile input, Discover / Validate requests, API boundary, persistence and history'],
+[2026-12-06T08:34:44.473Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.473Z] 106 |       ['M3–M8: orchestration and research','Workflow state, scouts/tools, retrieval, analyst, ideator, gap analysis and skeptic'],
+[2026-12-06T08:34:44.473Z] 107 |       ['M9–M12: validation','Rubric scoring, dimension validators, deterministic verdict, critic and guardrails'],
+[2026-12-06T08:34:44.473Z]     |
+[2026-12-06T08:34:44.473Z] 
+[2026-12-06T08:34:44.473Z] E501 Line too long (130 > 100)
+[2026-12-06T08:34:44.473Z]    --> tmp/final-report/build_report.py:106:101
+[2026-12-06T08:34:44.473Z]     |
+[2026-12-06T08:34:44.473Z] 104 |     add_table(d,['Layer','Responsibilities'],[
+[2026-12-06T08:34:44.473Z] 105 |       ['M1–M2: UI and gateway','Profile input, Discover / Validate requests, API boundary, persistence and history'],
+[2026-12-06T08:34:44.473Z] 106 |       ['M3–M8: orchestration and research','Workflow state, scouts/tools, retrieval, analyst, ideator, gap analysis and skeptic'],
+[2026-12-06T08:34:44.473Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.473Z] 107 |       ['M9–M12: validation','Rubric scoring, dimension validators, deterministic verdict, critic and guardrails'],
+[2026-12-06T08:34:44.473Z] 108 |       ['M13–M14: operations','Run traces, budget controls, evaluation; CI/CD, containers and Kubernetes'],
+[2026-12-06T08:34:44.473Z]     |
+[2026-12-06T08:34:44.473Z] 
+[2026-12-06T08:34:44.473Z] E501 Line too long (114 > 100)
+[2026-12-06T08:34:44.473Z]    --> tmp/final-report/build_report.py:107:101
+[2026-12-06T08:34:44.473Z]     |
+[2026-12-06T08:34:44.473Z] 105 |       ['M1–M2: UI and gateway','Profile input, Discover / Validate requests, API boundary, persistence and history'],
+[2026-12-06T08:34:44.473Z] 106 |       ['M3–M8: orchestration and research','Workflow state, scouts/tools, retrieval, analyst, ideator, gap analysis and skeptic'],
+[2026-12-06T08:34:44.473Z] 107 |       ['M9–M12: validation','Rubric scoring, dimension validators, deterministic verdict, critic and guardrails'],
+[2026-12-06T08:34:44.473Z]     |                                                                                                     ^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.473Z] 108 |       ['M13–M14: operations','Run traces, budget controls, evaluation; CI/CD, containers and Kubernetes'],
+[2026-12-06T08:34:44.473Z] 109 |     ],[1.8,4.5],8.5)
+[2026-12-06T08:34:44.473Z]     |
+[2026-12-06T08:34:44.474Z] 
+[2026-12-06T08:34:44.474Z] E501 Line too long (106 > 100)
+[2026-12-06T08:34:44.474Z]    --> tmp/final-report/build_report.py:108:101
+[2026-12-06T08:34:44.474Z]     |
+[2026-12-06T08:34:44.474Z] 106 |       ['M3–M8: orchestration and research','Workflow state, scouts/tools, retrieval, analyst, ideator, gap analysis and skeptic'],
+[2026-12-06T08:34:44.474Z] 107 |       ['M9–M12: validation','Rubric scoring, dimension validators, deterministic verdict, critic and guardrails'],
+[2026-12-06T08:34:44.474Z] 108 |       ['M13–M14: operations','Run traces, budget controls, evaluation; CI/CD, containers and Kubernetes'],
+[2026-12-06T08:34:44.474Z]     |                                                                                                     ^^^^^^
+[2026-12-06T08:34:44.474Z] 109 |     ],[1.8,4.5],8.5)
+[2026-12-06T08:34:44.474Z]     |
+[2026-12-06T08:34:44.474Z] 
+[2026-12-06T08:34:44.474Z] E501 Line too long (766 > 100)
+[2026-12-06T08:34:44.474Z]    --> tmp/final-report/build_report.py:112:101
+[2026-12-06T08:34:44.474Z]     |
+[2026-12-06T08:34:44.476Z] 111 | …
+[2026-12-06T08:34:44.476Z] 112 | …s and two platforms are required for a positive d…mains weights w1 and thresholds t1. [3, 4]')
+[2026-12-06T08:34:44.476Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.476Z] 113 | …fferentiation 3.0, feasibility 4.0, risk 3.5, and learning 4.5. With portfolio weights [15, 15, 15, 25, 10, 20], the weighted score is 70.5 and the verdict is GO. Reducing feasibility by 20% in the sensitivity scenario yields approximately 69.9 and a borderline result; the original GO remains unchanged. A what-if increase to competition 3.0 produces a new version with score 73.5 and stable GO. The example is asserted in the verdict engine tests.')
+[2026-12-06T08:34:44.476Z] 114 | …greements. Twenty cases were used for tuning; ten fresh cases were held out. The evaluator checked overlap against the restored fine-tuning training set and reviewed evaluation set. Tuning moved five weight points from differentiation to demand/pain in the course-project profile; thresholds were unchanged. The evaluator’s mechanical eligibility flag was true, but the team retained w1/t1 because holdout performance did not improve. [4]')
+[2026-12-06T08:34:44.476Z]     |
+[2026-12-06T08:34:44.476Z] 
+[2026-12-06T08:34:44.476Z] E501 Line too long (546 > 100)
+[2026-12-06T08:34:44.476Z]    --> tmp/final-report/build_report.py:113:101
+[2026-12-06T08:34:44.476Z]     |
+[2026-12-06T08:34:44.476Z] 111 | …
+[2026-12-06T08:34:44.476Z] 112 | …s and two platforms are required for a positive decision. It also checks duplicate differentiation, score floors, and confidence. If evidence is insufficient, the system emits INSUFFICIENT_EVIDENCE. Otherwise it combines six dimension scores using the selected profile weights and applies the fixed thresholds T_go = 70 and T_no = 50, with a 1.5 score floor and minimum confidence 0.5. The critic can apply bounded penalties for objections. A sensitivity c…
+[2026-12-06T08:34:44.476Z] 113 | …fferentiation 3.0, feasibility 4.0, risk 3.5, and…e is asserted in the verdict engine tests.')
+[2026-12-06T08:34:44.476Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.476Z] 114 | …greements. Twenty cases were used for tuning; ten fresh cases were held out. The evaluator checked overlap against the restored fine-tuning training set and reviewed evaluation set. Tuning moved five weight points from differentiation to demand/pain in the course-project profile; thresholds were unchanged. The evaluator’s mechanical eligibility flag was true, but the team retained w1/t1 because holdout performance did not improve. [4]')
+[2026-12-06T08:34:44.476Z] 115 | …retation'],[
+[2026-12-06T08:34:44.477Z]     |
+[2026-12-06T08:34:44.477Z] 
+[2026-12-06T08:34:44.477Z] E501 Line too long (535 > 100)
+[2026-12-06T08:34:44.477Z]    --> tmp/final-report/build_report.py:114:101
+[2026-12-06T08:34:44.477Z]     |
+[2026-12-06T08:34:44.477Z] 112 | …s and two platforms are required for a positive decision. It also checks duplicate differentiation, score floors, and confidence. If evidence is insufficient, the system emits INSUFFICIENT_EVIDENCE. Otherwise it combines six dimension scores using the selected profile weights and applies the fixed thresholds T_go = 70 and T_no = 50, with a 1.5 score floor and minimum confidence 0.5. The critic can apply bounded penalties for objections. A se…
+[2026-12-06T08:34:44.477Z] 113 | …fferentiation 3.0, feasibility 4.0, risk 3.5, and learning 4.5. With portfolio weights [15, 15, 15, 25, 10, 20], the weighted score is 70.5 and the verdict is GO. Reducing feasibility by 20% in the sensitivity scenario yields approximately 69.9 and a borderline result; the original GO remains unchanged. A what-if increase to competition 3.0 produces a new version with score 73.5 and stable GO. The example is asserted in the verdict engine te…
+[2026-12-06T08:34:44.477Z] 114 | …greements. Twenty cases were used for tuning; ten…e holdout performance did not improve. [4]')
+[2026-12-06T08:34:44.477Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.477Z] 115 | …retation'],[
+[2026-12-06T08:34:44.477Z] 116 | …
+[2026-12-06T08:34:44.477Z]     |
+[2026-12-06T08:34:44.478Z] 
+[2026-12-06T08:34:44.478Z] E501 Line too long (107 > 100)
+[2026-12-06T08:34:44.478Z]    --> tmp/final-report/build_report.py:115:101
+[2026-12-06T08:34:44.478Z]     |
+[2026-12-06T08:34:44.478Z] 113 |     paragraph(d,'The brief’s worked portfolio example uses demand/pain 3.5, competition 2.0, differentiation 3.0, feasibility 4.0, ri…
+[2026-12-06T08:34:44.478Z] 114 |     paragraph(d,'Both team members independently labeled 30 separate ideas and adjudicated disagreements. Twenty cases were used for …
+[2026-12-06T08:34:44.478Z] 115 |     add_table(d,['Split','Baseline accuracy','Tuned accuracy','False GO on human NO-GO','Interpretation'],[
+[2026-12-06T08:34:44.478Z]     |                                                                                                     ^^^^^^^
+[2026-12-06T08:34:44.478Z] 116 |       ['Train (20)','0.30','0.35','0 both','Small train gain'],
+[2026-12-06T08:34:44.478Z] 117 |       ['Fresh holdout (10)','0.10','0.10','0 both','No holdout gain; do not promote'],
+[2026-12-06T08:34:44.478Z]     |
+[2026-12-06T08:34:44.478Z] 
+[2026-12-06T08:34:44.478Z] E501 Line too long (133 > 100)
+[2026-12-06T08:34:44.478Z]    --> tmp/final-report/build_report.py:119:101
+[2026-12-06T08:34:44.479Z]     |
+[2026-12-06T08:34:44.479Z] 117 | …'No holdout gain; do not promote'],
+[2026-12-06T08:34:44.479Z] 118 | …
+[2026-12-06T08:34:44.479Z] 119 | …-set confusion matrices (rows: adjudicated labels; columns: system predictions).')
+[2026-12-06T08:34:44.479Z]     |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.479Z] 120 | …holdout confusion matrices; most NO-GO cases were conservatively classified as INSUFFICIENT_EVIDENCE.')
+[2026-12-06T08:34:44.479Z] 121 | …mitation: only one of ten cases was classified exactly correctly, and the predictions often defaulted to INSUFFICIENT_EVIDENCE becau…
+[2026-12-06T08:34:44.479Z]     |
+[2026-12-06T08:34:44.479Z] 
+[2026-12-06T08:34:44.479Z] E501 Line too long (154 > 100)
+[2026-12-06T08:34:44.479Z]    --> tmp/final-report/build_report.py:120:101
+[2026-12-06T08:34:44.479Z]     |
+[2026-12-06T08:34:44.479Z] 118 | …
+[2026-12-06T08:34:44.479Z] 119 | …sion matrices (rows: adjudicated labels; columns: system predictions).')
+[2026-12-06T08:34:44.479Z] 120 | …nfusion matrices; most NO-GO cases were conservatively classified as INSUFFICIENT_EVIDENCE.')
+[2026-12-06T08:34:44.480Z]     |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.480Z] 121 | …only one of ten cases was classified exactly correctly, and the predictions often defaulted to INSUFFICIENT_EVIDENCE because the evi…
+[2026-12-06T08:34:44.480Z]     |
+[2026-12-06T08:34:44.480Z] 
+[2026-12-06T08:34:44.480Z] E501 Line too long (499 > 100)
+[2026-12-06T08:34:44.480Z]    --> tmp/final-report/build_report.py:121:101
+[2026-12-06T08:34:44.480Z]     |
+[2026-12-06T08:34:44.481Z] 119 | …abels; columns: system predictions).')
+[2026-12-06T08:34:44.481Z] 120 | … were conservatively classified as INSUFFICIENT_EVIDENCE.')
+[2026-12-06T08:34:44.481Z] 121 | …ed exactly correctly, and the predictions often d…full production-quality verdict benchmark.')
+[2026-12-06T08:34:44.481Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.481Z] 122 | …
+[2026-12-06T08:34:44.481Z] 123 | …
+[2026-12-06T08:34:44.481Z]     |
+[2026-12-06T08:34:44.481Z] 
+[2026-12-06T08:34:44.481Z] E501 Line too long (498 > 100)
+[2026-12-06T08:34:44.481Z]    --> tmp/final-report/build_report.py:124:101
+[2026-12-06T08:34:44.481Z]     |
+[2026-12-06T08:34:44.481Z] 123 | …
+[2026-12-06T08:34:44.481Z] 124 | …ub 550, Hacker News 549, and YC 550. The full-sna…y set, not a broad external benchmark. [5]')
+[2026-12-06T08:34:44.481Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.481Z] 125 | …ry copy of the store. The second pass added zero cards, dropped 1,649 duplicates, retained the same source totals, and preserved a total of 1,649 cards. The test demonstrates idempotence for this snapshot and ingestion path. [6]')
+[2026-12-06T08:34:44.481Z] 126 | …
+[2026-12-06T08:34:44.481Z]     |
+[2026-12-06T08:34:44.482Z] 
+[2026-12-06T08:34:44.482Z] E501 Line too long (325 > 100)
+[2026-12-06T08:34:44.482Z]    --> tmp/final-report/build_report.py:125:101
+[2026-12-06T08:34:44.482Z]     |
+[2026-12-06T08:34:44.482Z] 123 | …
+[2026-12-06T08:34:44.482Z] 124 | …ub 550, Hacker News 549, and YC 550. The full-snapshot retrieval evaluation used 22 hand-written queries. Recall@5 was 1.00 for vector, keyword, and hybrid retrieval; MRR@5 was 0.9545 for vector and 1.00 for keyword and hybrid retrieva…
+[2026-12-06T08:34:44.482Z] 125 | …ry copy of the store. The second pass added zero cards, dropped 1,649 duplicates, retained the same source totals, and preserved a total of 1,649 cards. The test demonstrates idempotence for this snapshot and ingestion path. [6]')
+[2026-12-06T08:34:44.482Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.482Z] 126 | …
+[2026-12-06T08:34:44.482Z] 127 | …],['YC','550','Included in total 3,540'],
+[2026-12-06T08:34:44.482Z]     |
+[2026-12-06T08:34:44.482Z] 
+[2026-12-06T08:34:44.482Z] E501 Line too long (136 > 100)
+[2026-12-06T08:34:44.482Z]    --> tmp/final-report/build_report.py:127:101
+[2026-12-06T08:34:44.483Z]     |
+[2026-12-06T08:34:44.483Z] 125 | …g ingestion a second time against a temporary copy of the store. The second pass added zero cards, dropped 1,649 duplicates, retaine…
+[2026-12-06T08:34:44.483Z] 126 | …l set'],[
+[2026-12-06T08:34:44.483Z] 127 | …acker News','549','Included in total 3,540'],['YC','550','Included in total 3,540'],
+[2026-12-06T08:34:44.483Z]     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.483Z] 128 | …
+[2026-12-06T08:34:44.483Z] 129 | …
+[2026-12-06T08:34:44.483Z]     |
+[2026-12-06T08:34:44.483Z] 
+[2026-12-06T08:34:44.483Z] E501 Line too long (573 > 100)
+[2026-12-06T08:34:44.483Z]    --> tmp/final-report/build_report.py:132:101
+[2026-12-06T08:34:44.483Z]     |
+[2026-12-06T08:34:44.484Z] 131 | …
+[2026-12-06T08:34:44.484Z] 132 | …ensions. The training set contained 312 rows acro…ence; model weights are excluded from Git.')
+[2026-12-06T08:34:44.484Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.484Z] 133 | … / score','Cost / score'],[
+[2026-12-06T08:34:44.484Z] 134 | …
+[2026-12-06T08:34:44.484Z]     |
+[2026-12-06T08:34:44.484Z] 
+[2026-12-06T08:34:44.484Z] E501 Line too long (122 > 100)
+[2026-12-06T08:34:44.484Z]    --> tmp/final-report/build_report.py:133:101
+[2026-12-06T08:34:44.484Z]     |
+[2026-12-06T08:34:44.484Z] 131 |     d.add_heading('5. Scoring Fine-Tuning and Benchmark',level=1)
+[2026-12-06T08:34:44.484Z] 132 |     paragraph(d,'Human reviewers checked 78 evaluation rows across 13 ideas and six scoring dimensions. The training set contained 31…
+[2026-12-06T08:34:44.484Z] 133 |     add_table(d,['Model','Valid MAE','Within 1 point','Valid JSON','Evidence grounded','Latency / score','Cost / score'],[
+[2026-12-06T08:34:44.484Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.484Z] 134 |       ['Base Qwen','2.6591','8.97%','84.62%','75.64%','16,617 ms','$0'],
+[2026-12-06T08:34:44.484Z] 135 |       ['Fine-tuned Qwen','2.5192','12.82%','100%','100%','15,288 ms','$0'],
+[2026-12-06T08:34:44.484Z]     |
+[2026-12-06T08:34:44.484Z] 
+[2026-12-06T08:34:44.484Z] E501 Line too long (459 > 100)
+[2026-12-06T08:34:44.484Z]    --> tmp/final-report/build_report.py:138:101
+[2026-12-06T08:34:44.484Z]     |
+[2026-12-06T08:34:44.484Z] 136 | …
+[2026-12-06T08:34:44.484Z] 137 | …
+[2026-12-06T08:34:44.484Z] 138 | …nt agreement by 3.85 percentage points over base,…ing experiment, not high scoring accuracy.')
+[2026-12-06T08:34:44.484Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.484Z] 139 | … with HTTP 429. Evidence was grounded for 18/78. Its MAE of 1.0 is computed only on valid outputs and is not directly comparable with the local models. The hosted latency and cost are reported as observed for successful requests. [7]')
+[2026-12-06T08:34:44.484Z]     |
+[2026-12-06T08:34:44.484Z] 
+[2026-12-06T08:34:44.484Z] E501 Line too long (330 > 100)
+[2026-12-06T08:34:44.484Z]    --> tmp/final-report/build_report.py:139:101
+[2026-12-06T08:34:44.484Z]     |
+[2026-12-06T08:34:44.484Z] 137 | …
+[2026-12-06T08:34:44.485Z] 138 | …nt agreement by 3.85 percentage points over base, but only 10 of 78 scores were within one point. A notable regression was card_004d2fc2c680, feasibility: the human score was 4.5, base predicted 5.0 (absolute error 0.5), and fine-tuned pred…
+[2026-12-06T08:34:44.485Z] 139 | … with HTTP 429. Evidence was grounded for 18/78. Its MAE of 1.0 is computed only on valid outputs and is not directly comparable with the local models. The hosted latency and cost are reported as observed for successful requests. [7]')
+[2026-12-06T08:34:44.485Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.485Z] 140 | …
+[2026-12-06T08:34:44.485Z] 141 | …
+[2026-12-06T08:34:44.485Z]     |
+[2026-12-06T08:34:44.485Z] 
+[2026-12-06T08:34:44.485Z] E501 Line too long (507 > 100)
+[2026-12-06T08:34:44.485Z]    --> tmp/final-report/build_report.py:142:101
+[2026-12-06T08:34:44.485Z]     |
+[2026-12-06T08:34:44.485Z] 141 | …
+[2026-12-06T08:34:44.485Z] 142 | …ll records. The verdict evaluation report records…th the richer evaluation trace set. [4, 8]')
+[2026-12-06T08:34:44.485Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.485Z] 143 | …
+[2026-12-06T08:34:44.485Z] 144 | …
+[2026-12-06T08:34:44.485Z]     |
+[2026-12-06T08:34:44.485Z] 
+[2026-12-06T08:34:44.485Z] E501 Line too long (168 > 100)
+[2026-12-06T08:34:44.486Z]    --> tmp/final-report/build_report.py:147:101
+[2026-12-06T08:34:44.486Z]     |
+[2026-12-06T08:34:44.486Z] 145 | …ce material.',
+[2026-12-06T08:34:44.486Z] 146 | …ersarial input check passed.',
+[2026-12-06T08:34:44.486Z] 147 | … but screenshot coverage for the dashboard, drift report, and budget-stop experience is incomplete.'
+[2026-12-06T08:34:44.486Z]     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.486Z] 148 | …
+[2026-12-06T08:34:44.486Z]     |
+[2026-12-06T08:34:44.486Z] 
+[2026-12-06T08:34:44.486Z] E501 Line too long (532 > 100)
+[2026-12-06T08:34:44.486Z]    --> tmp/final-report/build_report.py:151:101
+[2026-12-06T08:34:44.486Z]     |
+[2026-12-06T08:34:44.486Z] 150 | …
+[2026-12-06T08:34:44.486Z] 151 | …, unit tests, and UI checks. Jenkins stages cover…should be rechecked before submission. [9]')
+[2026-12-06T08:34:44.486Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.486Z] 152 | …n Deployments were 1/1 ready; PostgreSQL, Redis, and Qdrant StatefulSet pods were ready. Gateway, Orchestrator, and KB readiness checks succeeded, and the KB reported 1,649 cards and 3,540 chunks. The UI returned HTTP 200 through service port-forward. The configured ingress hostname was not reachable directly from the host during the run.')
+[2026-12-06T08:34:44.486Z] 153 | …rvice could reach example.com (HTTP 200). A deliberately invalid Gateway image produced ErrImagePull; `kubectl rollout undo` restored the healthy `idea-validator/gateway:local` workload. Point-in-time node readings were 426m CPU / 1,279Mi memory (5% / 33%) for the server and 150m / 676Mi (1% / 17%) for the agent. These values are a single sample, not stress-test capacity or performance results. [10]')
+[2026-12-06T08:34:44.486Z]     |
+[2026-12-06T08:34:44.486Z] 
+[2026-12-06T08:34:44.486Z] E501 Line too long (437 > 100)
+[2026-12-06T08:34:44.486Z]    --> tmp/final-report/build_report.py:152:101
+[2026-12-06T08:34:44.486Z]     |
+[2026-12-06T08:34:44.486Z] 150 | …
+[2026-12-06T08:34:44.487Z] 151 | …, unit tests, and UI checks. Jenkins stages cover validation, container build and smoke checks, image tags and registry push, Kubernetes rollout and smoke tests, plus scheduled retrieval and verdict evaluation. Historical failing runs were followed by passing GitHub Actions runs. At the 6 December evidence capture, PRs #2–#9 were merged; PRs #10…
+[2026-12-06T08:34:44.487Z] 152 | …n Deployments were 1/1 ready; PostgreSQL, Redis, …ble directly from the host during the run.')
+[2026-12-06T08:34:44.487Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.487Z] 153 | …rvice could reach example.com (HTTP 200). A deliberately invalid Gateway image produced ErrImagePull; `kubectl rollout undo` restored the healthy `idea-validator/gateway:local` workload. Point-in-time node readings were 426m CPU / 1,279Mi memory (5% / 33%) for the server and 150m / 676Mi (1% / 17%) for the agent. These values are a single sample…
+[2026-12-06T08:34:44.487Z] 154 | …
+[2026-12-06T08:34:44.487Z]     |
+[2026-12-06T08:34:44.487Z] 
+[2026-12-06T08:34:44.487Z] E501 Line too long (499 > 100)
+[2026-12-06T08:34:44.487Z]    --> tmp/final-report/build_report.py:153:101
+[2026-12-06T08:34:44.487Z]     |
+[2026-12-06T08:34:44.487Z] 151 | …, unit tests, and UI checks. Jenkins stages cover validation, container build and smoke checks, image tags and registry push, Kubernetes rollout and smoke tests, plus scheduled retrieval and verdict evaluation. Historical failing runs were followed by passing GitHub Actions runs. At the 6 December evidence capture, PRs #2–#9 were merged; PRs #10 and #11 remained open, so their merge status should be rechec…
+[2026-12-06T08:34:44.487Z] 152 | …n Deployments were 1/1 ready; PostgreSQL, Redis, and Qdrant StatefulSet pods were ready. Gateway, Orchestrator, and KB readiness checks succeeded, and the KB reported 1,649 cards and 3,540 chunks. The UI returned HTTP 200 through service port-forward. The configured ingress hostname was not reachable directly from the host during the run.')
+[2026-12-06T08:34:44.487Z] 153 | …rvice could reach example.com (HTTP 200). A delib…test capacity or performance results. [10]')
+[2026-12-06T08:34:44.487Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.487Z] 154 | …
+[2026-12-06T08:34:44.487Z] 155 | …
+[2026-12-06T08:34:44.487Z]     |
+[2026-12-06T08:34:44.487Z] 
+[2026-12-06T08:34:44.487Z] E501 Line too long (101 > 100)
+[2026-12-06T08:34:44.487Z]    --> tmp/final-report/build_report.py:158:101
+[2026-12-06T08:34:44.487Z]     |
+[2026-12-06T08:34:44.488Z] 156 |       ['Stateful services','PostgreSQL, Redis, Qdrant ready','No failover test'],
+[2026-12-06T08:34:44.488Z] 157 |       ['NetworkPolicy','Gateway blocked; Tools HTTPS allowed','Checked selected egress paths'],
+[2026-12-06T08:34:44.488Z] 158 |       ['Rollout recovery','Bad image failed; undo restored service','One Gateway rollback exercise'],
+[2026-12-06T08:34:44.488Z]     |                                                                                                     ^
+[2026-12-06T08:34:44.488Z] 159 |       ['Resource usage','Server 5% CPU / 33% memory; agent 1% / 17%','Point-in-time, not a load test'],
+[2026-12-06T08:34:44.488Z] 160 |     ],[1.3,2.45,2.55],8.2)
+[2026-12-06T08:34:44.488Z]     |
+[2026-12-06T08:34:44.489Z] 
+[2026-12-06T08:34:44.489Z] E501 Line too long (103 > 100)
+[2026-12-06T08:34:44.489Z]    --> tmp/final-report/build_report.py:159:101
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.489Z] 157 |       ['NetworkPolicy','Gateway blocked; Tools HTTPS allowed','Checked selected egress paths'],
+[2026-12-06T08:34:44.489Z] 158 |       ['Rollout recovery','Bad image failed; undo restored service','One Gateway rollback exercise'],
+[2026-12-06T08:34:44.489Z] 159 |       ['Resource usage','Server 5% CPU / 33% memory; agent 1% / 17%','Point-in-time, not a load test'],
+[2026-12-06T08:34:44.489Z]     |                                                                                                     ^^^
+[2026-12-06T08:34:44.489Z] 160 |     ],[1.3,2.45,2.55],8.2)
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.489Z] 
+[2026-12-06T08:34:44.489Z] E501 Line too long (399 > 100)
+[2026-12-06T08:34:44.489Z]    --> tmp/final-report/build_report.py:163:101
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.489Z] 162 | …
+[2026-12-06T08:34:44.489Z] 163 | …ship, commit history, and recorded reciprocal app…nd both signatures before submission. [11]')
+[2026-12-06T08:34:44.489Z]     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.489Z] 164 | …
+[2026-12-06T08:34:44.489Z] 165 | …
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.489Z] 
+[2026-12-06T08:34:44.489Z] E501 Line too long (220 > 100)
+[2026-12-06T08:34:44.489Z]    --> tmp/final-report/build_report.py:167:101
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.489Z] 165 | …
+[2026-12-06T08:34:44.489Z] 166 | …
+[2026-12-06T08:34:44.489Z] 167 | …at/m6-m7-kb-analyst','feat/m10-m9-scoring; feat/m11-verdict-engine; feat/m13-agenticops-stage5; feat/m12-m8-m3-orchestrator'],
+[2026-12-06T08:34:44.489Z]     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.489Z] 168 | …
+[2026-12-06T08:34:44.489Z] 169 | …–#5'],
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.489Z] 
+[2026-12-06T08:34:44.489Z] E501 Line too long (214 > 100)
+[2026-12-06T08:34:44.489Z]    --> tmp/final-report/build_report.py:175:101
+[2026-12-06T08:34:44.489Z]     |
+[2026-12-06T08:34:44.490Z] 173 | …
+[2026-12-06T08:34:44.490Z] 174 | …
+[2026-12-06T08:34:44.490Z] 175 | …d holdout before claiming generalization. Current scores use feature-rubric fallback rather than deployed M9/M10 outputs.',
+[2026-12-06T08:34:44.490Z]     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.490Z] 176 | …mparison had a 33.33% valid-JSON rate because 52 calls were rate-limited.',
+[2026-12-06T08:34:44.490Z] 177 | …bility, recovery-time, sustained load, or multi-node fault-tolerance evidence.',
+[2026-12-06T08:34:44.490Z]     |
+[2026-12-06T08:34:44.490Z] 
+[2026-12-06T08:34:44.490Z] E501 Line too long (166 > 100)
+[2026-12-06T08:34:44.490Z]    --> tmp/final-report/build_report.py:176:101
+[2026-12-06T08:34:44.490Z]     |
+[2026-12-06T08:34:44.490Z] 174 | …
+[2026-12-06T08:34:44.490Z] 175 | …acy; expand the untouched holdout before claiming generalization. Current scores use feature-rubric fallback rather than deployed M9…
+[2026-12-06T08:34:44.490Z] 176 | …ne point). The hosted comparison had a 33.33% valid-JSON rate because 52 calls were rate-limited.',
+[2026-12-06T08:34:44.490Z]     |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.490Z] 177 | … is no production availability, recovery-time, sustained load, or multi-node fault-tolerance evidence.',
+[2026-12-06T08:34:44.490Z] 178 | …genticOps, Docker/scan, Jenkins, Kubernetes, protected-branch/PR, and model benchmark evidence listed in screenshots/captions.md.',
+[2026-12-06T08:34:44.490Z]     |
+[2026-12-06T08:34:44.491Z] 
+[2026-12-06T08:34:44.491Z] E501 Line too long (171 > 100)
+[2026-12-06T08:34:44.491Z]    --> tmp/final-report/build_report.py:177:101
+[2026-12-06T08:34:44.491Z]     |
+[2026-12-06T08:34:44.491Z] 175 | …; expand the untouched holdout before claiming generalization. Current scores use feature-rubric fallback rather than deployed M9/M1…
+[2026-12-06T08:34:44.491Z] 176 | …point). The hosted comparison had a 33.33% valid-JSON rate because 52 calls were rate-limited.',
+[2026-12-06T08:34:44.491Z] 177 | … no production availability, recovery-time, sustained load, or multi-node fault-tolerance evidence.',
+[2026-12-06T08:34:44.491Z]     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.491Z] 178 | …ticOps, Docker/scan, Jenkins, Kubernetes, protected-branch/PR, and model benchmark evidence listed in screenshots/captions.md.',
+[2026-12-06T08:34:44.491Z] 179 | … and prepare a project-specific AI-use record. The existing AI-use log was excluded because the user identified it as copied from an…
+[2026-12-06T08:34:44.491Z]     |
+[2026-12-06T08:34:44.491Z] 
+[2026-12-06T08:34:44.491Z] E501 Line too long (198 > 100)
+[2026-12-06T08:34:44.491Z]    --> tmp/final-report/build_report.py:178:101
+[2026-12-06T08:34:44.491Z]     |
+[2026-12-06T08:34:44.491Z] 176 | …osted comparison had a 33.33% valid-JSON rate because 52 calls were rate-limited.',
+[2026-12-06T08:34:44.491Z] 177 | …n availability, recovery-time, sustained load, or multi-node fault-tolerance evidence.',
+[2026-12-06T08:34:44.491Z] 178 | …r/scan, Jenkins, Kubernetes, protected-branch/PR, and model benchmark evidence listed in screenshots/captions.md.',
+[2026-12-06T08:34:44.491Z]     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.492Z] 179 | …a project-specific AI-use record. The existing AI-use log was excluded because the user identified it as copied from another project…
+[2026-12-06T08:34:44.492Z] 180 | …s, and export/check the final PDF before submission.'
+[2026-12-06T08:34:44.492Z]     |
+[2026-12-06T08:34:44.492Z] 
+[2026-12-06T08:34:44.492Z] E501 Line too long (218 > 100)
+[2026-12-06T08:34:44.492Z]    --> tmp/final-report/build_report.py:179:101
+[2026-12-06T08:34:44.492Z]     |
+[2026-12-06T08:34:44.492Z] 177 | …lity, recovery-time, sustained load, or multi-node fault-tolerance evidence.',
+[2026-12-06T08:34:44.492Z] 178 | …nkins, Kubernetes, protected-branch/PR, and model benchmark evidence listed in screenshots/captions.md.',
+[2026-12-06T08:34:44.492Z] 179 | …specific AI-use record. The existing AI-use log was excluded because the user identified it as copied from another project.',
+[2026-12-06T08:34:44.492Z]     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.492Z] 180 | …ort/check the final PDF before submission.'
+[2026-12-06T08:34:44.492Z] 181 | …
+[2026-12-06T08:34:44.492Z]     |
+[2026-12-06T08:34:44.492Z] 
+[2026-12-06T08:34:44.492Z] E501 Line too long (136 > 100)
+[2026-12-06T08:34:44.492Z]    --> tmp/final-report/build_report.py:180:101
+[2026-12-06T08:34:44.492Z]     |
+[2026-12-06T08:34:44.492Z] 178 | …e missing UI, AgenticOps, Docker/scan, Jenkins, Kubernetes, protected-branch/PR, and model benchmark evidence listed in screenshots/…
+[2026-12-06T08:34:44.492Z] 179 | …n hours/signatures and prepare a project-specific AI-use record. The existing AI-use log was excluded because the user identified it…
+[2026-12-06T08:34:44.492Z] 180 | …le of contents after final edits, and export/check the final PDF before submission.'
+[2026-12-06T08:34:44.492Z]     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.492Z] 181 | …
+[2026-12-06T08:34:44.492Z]     |
+[2026-12-06T08:34:44.492Z] 
+[2026-12-06T08:34:44.492Z] E501 Line too long (138 > 100)
+[2026-12-06T08:34:44.492Z]    --> tmp/final-report/build_report.py:187:101
+[2026-12-06T08:34:44.492Z]     |
+[2026-12-06T08:34:44.492Z] 185 | …upplied assignment document, 2026.',
+[2026-12-06T08:34:44.492Z] 186 | …ed course document, 2026.',
+[2026-12-06T08:34:44.492Z] 187 | …-deterministic-verdict-engine.md and services/verdict/tests/test_verdict_engine.py.',
+[2026-12-06T08:34:44.493Z]     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.493Z] 188 | …-verdict-tuning-evaluation.md and eval/results/verdict_tuning.json, evaluated 6 Dec 2026.',
+[2026-12-06T08:34:44.493Z] 189 | …eval_full_snapshot.json, full-snapshot retrieval evaluation, 6 Dec 2026.',
+[2026-12-06T08:34:44.493Z]     |
+[2026-12-06T08:34:44.493Z] 
+[2026-12-06T08:34:44.493Z] E501 Line too long (144 > 100)
+[2026-12-06T08:34:44.493Z]    --> tmp/final-report/build_report.py:188:101
+[2026-12-06T08:34:44.493Z]     |
+[2026-12-06T08:34:44.493Z] 186 | …course document, 2026.',
+[2026-12-06T08:34:44.493Z] 187 | …terministic-verdict-engine.md and services/verdict/tests/test_verdict_engine.py.',
+[2026-12-06T08:34:44.493Z] 188 | …rdict-tuning-evaluation.md and eval/results/verdict_tuning.json, evaluated 6 Dec 2026.',
+[2026-12-06T08:34:44.493Z]     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.493Z] 189 | …l_full_snapshot.json, full-snapshot retrieval evaluation, 6 Dec 2026.',
+[2026-12-06T08:34:44.493Z] 190 | …n_repeatability.json, ingestion repeatability check.',
+[2026-12-06T08:34:44.493Z]     |
+[2026-12-06T08:34:44.493Z] 
+[2026-12-06T08:34:44.493Z] E501 Line too long (127 > 100)
+[2026-12-06T08:34:44.493Z]    --> tmp/final-report/build_report.py:189:101
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 187 |       '[3] SCD project repository, docs/decisions/002-deterministic-verdict-engine.md and services/verdict/tests/test_verdict_engine.…
+[2026-12-06T08:34:44.494Z] 188 |       '[4] SCD project repository, docs/decisions/004-verdict-tuning-evaluation.md and eval/results/verdict_tuning.json, evaluated 6 …
+[2026-12-06T08:34:44.494Z] 189 |       '[5] SCD project repository, eval/results/retrieval_full_snapshot.json, full-snapshot retrieval evaluation, 6 Dec 2026.',
+[2026-12-06T08:34:44.494Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.494Z] 190 |       '[6] SCD project repository, eval/results/ingestion_repeatability.json, ingestion repeatability check.',
+[2026-12-06T08:34:44.494Z] 191 |       '[7] SCD project repository, eval/results/finetune_comparison.json and jobs/finetune/README.md.',
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 
+[2026-12-06T08:34:44.494Z] E501 Line too long (110 > 100)
+[2026-12-06T08:34:44.494Z]    --> tmp/final-report/build_report.py:190:101
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 188 |       '[4] SCD project repository, docs/decisions/004-verdict-tuning-evaluation.md and eval/results/verdict_tuning.json, evaluated 6 …
+[2026-12-06T08:34:44.494Z] 189 |       '[5] SCD project repository, eval/results/retrieval_full_snapshot.json, full-snapshot retrieval evaluation, 6 Dec 2026.',
+[2026-12-06T08:34:44.494Z] 190 |       '[6] SCD project repository, eval/results/ingestion_repeatability.json, ingestion repeatability check.',
+[2026-12-06T08:34:44.494Z]     |                                                                                                     ^^^^^^^^^^
+[2026-12-06T08:34:44.494Z] 191 |       '[7] SCD project repository, eval/results/finetune_comparison.json and jobs/finetune/README.md.',
+[2026-12-06T08:34:44.494Z] 192 |       '[8] SCD project repository, AgenticOps evaluation and trace artifacts under eval/verdict/traces/final-v2/.',
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 
+[2026-12-06T08:34:44.494Z] E501 Line too long (103 > 100)
+[2026-12-06T08:34:44.494Z]    --> tmp/final-report/build_report.py:191:101
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 189 |       '[5] SCD project repository, eval/results/retrieval_full_snapshot.json, full-snapshot retrieval evaluation, 6 Dec 2026.',
+[2026-12-06T08:34:44.494Z] 190 |       '[6] SCD project repository, eval/results/ingestion_repeatability.json, ingestion repeatability check.',
+[2026-12-06T08:34:44.494Z] 191 |       '[7] SCD project repository, eval/results/finetune_comparison.json and jobs/finetune/README.md.',
+[2026-12-06T08:34:44.494Z]     |                                                                                                     ^^^
+[2026-12-06T08:34:44.494Z] 192 |       '[8] SCD project repository, AgenticOps evaluation and trace artifacts under eval/verdict/traces/final-v2/.',
+[2026-12-06T08:34:44.494Z] 193 |       '[9] SCD project repository, .github/workflows/pr-checks.yml, Jenkinsfile, and GitHub PR records, checked 6 Dec 2026.',
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 
+[2026-12-06T08:34:44.494Z] E501 Line too long (115 > 100)
+[2026-12-06T08:34:44.494Z]    --> tmp/final-report/build_report.py:192:101
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 190 |       '[6] SCD project repository, eval/results/ingestion_repeatability.json, ingestion repeatability check.',
+[2026-12-06T08:34:44.494Z] 191 |       '[7] SCD project repository, eval/results/finetune_comparison.json and jobs/finetune/README.md.',
+[2026-12-06T08:34:44.494Z] 192 |       '[8] SCD project repository, AgenticOps evaluation and trace artifacts under eval/verdict/traces/final-v2/.',
+[2026-12-06T08:34:44.494Z]     |                                                                                                     ^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.494Z] 193 |       '[9] SCD project repository, .github/workflows/pr-checks.yml, Jenkinsfile, and GitHub PR records, checked 6 Dec 2026.',
+[2026-12-06T08:34:44.494Z] 194 |       '[10] SCD project repository, docs/kubernetes-verification-2026-12-06.md.',
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 
+[2026-12-06T08:34:44.494Z] E501 Line too long (125 > 100)
+[2026-12-06T08:34:44.494Z]    --> tmp/final-report/build_report.py:193:101
+[2026-12-06T08:34:44.494Z]     |
+[2026-12-06T08:34:44.494Z] 191 |       '[7] SCD project repository, eval/results/finetune_comparison.json and jobs/finetune/README.md.',
+[2026-12-06T08:34:44.494Z] 192 |       '[8] SCD project repository, AgenticOps evaluation and trace artifacts under eval/verdict/traces/final-v2/.',
+[2026-12-06T08:34:44.494Z] 193 |       '[9] SCD project repository, .github/workflows/pr-checks.yml, Jenkinsfile, and GitHub PR records, checked 6 Dec 2026.',
+[2026-12-06T08:34:44.494Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.495Z] 194 |       '[10] SCD project repository, docs/kubernetes-verification-2026-12-06.md.',
+[2026-12-06T08:34:44.495Z] 195 |       '[11] SCD project repository, docs/contribution-table.md; project GitHub PR and approval records, checked 6 Dec 2026.'
+[2026-12-06T08:34:44.495Z]     |
+[2026-12-06T08:34:44.495Z] 
+[2026-12-06T08:34:44.495Z] E501 Line too long (124 > 100)
+[2026-12-06T08:34:44.495Z]    --> tmp/final-report/build_report.py:195:101
+[2026-12-06T08:34:44.495Z]     |
+[2026-12-06T08:34:44.495Z] 193 |       '[9] SCD project repository, .github/workflows/pr-checks.yml, Jenkinsfile, and GitHub PR records, checked 6 Dec 2026.',
+[2026-12-06T08:34:44.495Z] 194 |       '[10] SCD project repository, docs/kubernetes-verification-2026-12-06.md.',
+[2026-12-06T08:34:44.495Z] 195 |       '[11] SCD project repository, docs/contribution-table.md; project GitHub PR and approval records, checked 6 Dec 2026.'
+[2026-12-06T08:34:44.495Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.495Z] 196 |     ]
+[2026-12-06T08:34:44.495Z] 197 |     for ref in refs:
+[2026-12-06T08:34:44.495Z]     |
+[2026-12-06T08:34:44.495Z] 
+[2026-12-06T08:34:44.495Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.495Z]    --> tmp/final-report/build_report.py:198:28
+[2026-12-06T08:34:44.495Z]     |
+[2026-12-06T08:34:44.495Z] 196 |     ]
+[2026-12-06T08:34:44.495Z] 197 |     for ref in refs:
+[2026-12-06T08:34:44.495Z] 198 |         p=d.add_paragraph(); p.paragraph_format.left_indent=Inches(.22); p.paragraph_format.first_line_indent=Inches(-.22); p.paragra…
+[2026-12-06T08:34:44.495Z]     |                            ^
+[2026-12-06T08:34:44.495Z] 199 |     d.save(FRAGMENT)
+[2026-12-06T08:34:44.495Z]     |
+[2026-12-06T08:34:44.495Z] 
+[2026-12-06T08:34:44.495Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.495Z]    --> tmp/final-report/build_report.py:198:72
+[2026-12-06T08:34:44.495Z]     |
+[2026-12-06T08:34:44.495Z] 196 |     ]
+[2026-12-06T08:34:44.495Z] 197 |     for ref in refs:
+[2026-12-06T08:34:44.495Z] 198 |         p=d.add_paragraph(); p.paragraph_format.left_indent=Inches(.22); p.paragraph_format.first_line_indent=Inches(-.22); p.paragra…
+[2026-12-06T08:34:44.495Z]     |                                                                        ^
+[2026-12-06T08:34:44.496Z] 199 |     d.save(FRAGMENT)
+[2026-12-06T08:34:44.496Z]     |
+[2026-12-06T08:34:44.496Z] 
+[2026-12-06T08:34:44.496Z] E501 Line too long (176 > 100)
+[2026-12-06T08:34:44.496Z]    --> tmp/final-report/build_report.py:198:101
+[2026-12-06T08:34:44.496Z]     |
+[2026-12-06T08:34:44.496Z] 196 | …
+[2026-12-06T08:34:44.496Z] 197 | …
+[2026-12-06T08:34:44.496Z] 198 | … p.paragraph_format.first_line_indent=Inches(-.22); p.paragraph_format.space_after=Pt(3); p.add_run(ref)
+[2026-12-06T08:34:44.496Z]     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.496Z] 199 | …
+[2026-12-06T08:34:44.496Z]     |
+[2026-12-06T08:34:44.496Z] 
+[2026-12-06T08:34:44.496Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.496Z]    --> tmp/final-report/build_report.py:198:123
+[2026-12-06T08:34:44.497Z]     |
+[2026-12-06T08:34:44.497Z] 196 |     ]
+[2026-12-06T08:34:44.497Z] 197 |     for ref in refs:
+[2026-12-06T08:34:44.497Z] 198 |         p=d.add_paragraph(); p.paragraph_format.left_indent=Inches(.22); p.paragraph_format.first_line_indent=Inches(-.22); p.paragra…
+[2026-12-06T08:34:44.497Z]     |                                                                                                                           ^
+[2026-12-06T08:34:44.497Z] 199 |     d.save(FRAGMENT)
+[2026-12-06T08:34:44.497Z]     |
+[2026-12-06T08:34:44.497Z] 
+[2026-12-06T08:34:44.497Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.497Z]    --> tmp/final-report/build_report.py:198:161
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 196 | …
+[2026-12-06T08:34:44.498Z] 197 | …
+[2026-12-06T08:34:44.498Z] 198 | …st_line_indent=Inches(-.22); p.paragraph_format.space_after=Pt(3); p.add_run(ref)
+[2026-12-06T08:34:44.498Z]     |                                                                   ^
+[2026-12-06T08:34:44.498Z] 199 | …
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 
+[2026-12-06T08:34:44.498Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.498Z]    --> tmp/final-report/build_report.py:203:25
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 201 | def replace_para_text(p, new_text):
+[2026-12-06T08:34:44.498Z] 202 |     for child in list(p):
+[2026-12-06T08:34:44.498Z] 203 |         if child.tag == '{%s}pPr'%NS['w']: continue
+[2026-12-06T08:34:44.498Z]     |                         ^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.498Z] 204 |         p.remove(child)
+[2026-12-06T08:34:44.498Z] 205 |     r=etree.SubElement(p,'{%s}r'%NS['w']); t=etree.SubElement(r,'{%s}t'%NS['w']); t.text=new_text
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.498Z] 
+[2026-12-06T08:34:44.498Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.498Z]    --> tmp/final-report/build_report.py:203:42
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 201 | def replace_para_text(p, new_text):
+[2026-12-06T08:34:44.498Z] 202 |     for child in list(p):
+[2026-12-06T08:34:44.498Z] 203 |         if child.tag == '{%s}pPr'%NS['w']: continue
+[2026-12-06T08:34:44.498Z]     |                                          ^
+[2026-12-06T08:34:44.498Z] 204 |         p.remove(child)
+[2026-12-06T08:34:44.498Z] 205 |     r=etree.SubElement(p,'{%s}r'%NS['w']); t=etree.SubElement(r,'{%s}t'%NS['w']); t.text=new_text
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 
+[2026-12-06T08:34:44.498Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.498Z]    --> tmp/final-report/build_report.py:205:26
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 203 |         if child.tag == '{%s}pPr'%NS['w']: continue
+[2026-12-06T08:34:44.498Z] 204 |         p.remove(child)
+[2026-12-06T08:34:44.498Z] 205 |     r=etree.SubElement(p,'{%s}r'%NS['w']); t=etree.SubElement(r,'{%s}t'%NS['w']); t.text=new_text
+[2026-12-06T08:34:44.498Z]     |                          ^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.498Z] 206 |
+[2026-12-06T08:34:44.498Z] 207 | def merge_template():
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.498Z] 
+[2026-12-06T08:34:44.498Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.498Z]    --> tmp/final-report/build_report.py:205:42
+[2026-12-06T08:34:44.498Z]     |
+[2026-12-06T08:34:44.498Z] 203 |         if child.tag == '{%s}pPr'%NS['w']: continue
+[2026-12-06T08:34:44.498Z] 204 |         p.remove(child)
+[2026-12-06T08:34:44.498Z] 205 |     r=etree.SubElement(p,'{%s}r'%NS['w']); t=etree.SubElement(r,'{%s}t'%NS['w']); t.text=new_text
+[2026-12-06T08:34:44.498Z]     |                                          ^
+[2026-12-06T08:34:44.498Z] 206 |
+[2026-12-06T08:34:44.498Z] 207 | def merge_template():
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 
+[2026-12-06T08:34:44.499Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.499Z]    --> tmp/final-report/build_report.py:205:65
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 203 |         if child.tag == '{%s}pPr'%NS['w']: continue
+[2026-12-06T08:34:44.499Z] 204 |         p.remove(child)
+[2026-12-06T08:34:44.499Z] 205 |     r=etree.SubElement(p,'{%s}r'%NS['w']); t=etree.SubElement(r,'{%s}t'%NS['w']); t.text=new_text
+[2026-12-06T08:34:44.499Z]     |                                                                 ^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.499Z] 206 |
+[2026-12-06T08:34:44.499Z] 207 | def merge_template():
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.499Z] 
+[2026-12-06T08:34:44.499Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.499Z]    --> tmp/final-report/build_report.py:205:81
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 203 |         if child.tag == '{%s}pPr'%NS['w']: continue
+[2026-12-06T08:34:44.499Z] 204 |         p.remove(child)
+[2026-12-06T08:34:44.499Z] 205 |     r=etree.SubElement(p,'{%s}r'%NS['w']); t=etree.SubElement(r,'{%s}t'%NS['w']); t.text=new_text
+[2026-12-06T08:34:44.499Z]     |                                                                                 ^
+[2026-12-06T08:34:44.499Z] 206 |
+[2026-12-06T08:34:44.499Z] 207 | def merge_template():
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 
+[2026-12-06T08:34:44.499Z] F841 Local variable `frag_names` is assigned to but never used
+[2026-12-06T08:34:44.499Z]    --> tmp/final-report/build_report.py:211:9
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 209 |     with ZipFile(SRC) as zin, ZipFile(FRAGMENT) as frag:
+[2026-12-06T08:34:44.499Z] 210 |         source={n:zin.read(n) for n in zin.namelist()}
+[2026-12-06T08:34:44.499Z] 211 |         frag_names=set(frag.namelist())
+[2026-12-06T08:34:44.499Z]     |         ^^^^^^^^^^
+[2026-12-06T08:34:44.499Z] 212 |         doc=etree.fromstring(source['word/document.xml'])
+[2026-12-06T08:34:44.499Z] 213 |         body=doc.find('w:body',NS)
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] help: Remove assignment to unused variable `frag_names`
+[2026-12-06T08:34:44.499Z] 
+[2026-12-06T08:34:44.499Z] E731 Do not assign a `lambda` expression, use a `def`
+[2026-12-06T08:34:44.499Z]    --> tmp/final-report/build_report.py:215:9
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 213 |         body=doc.find('w:body',NS)
+[2026-12-06T08:34:44.499Z] 214 |         paras=body.findall('w:p',NS)
+[2026-12-06T08:34:44.499Z] 215 |         text=lambda p: ''.join(p.xpath('.//w:t/text()',namespaces=NS))
+[2026-12-06T08:34:44.499Z]     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.499Z] 216 |         for p in paras:
+[2026-12-06T08:34:44.499Z] 217 |             s=text(p).strip()
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] help: Rewrite `text` as a `def`
+[2026-12-06T08:34:44.499Z] 
+[2026-12-06T08:34:44.499Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.499Z]    --> tmp/final-report/build_report.py:218:34
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 216 |         for p in paras:
+[2026-12-06T08:34:44.499Z] 217 |             s=text(p).strip()
+[2026-12-06T08:34:44.499Z] 218 |             if s=='Assignment 04': replace_para_text(p,'IDEA GENERATOR WITH GO / NO-GO')
+[2026-12-06T08:34:44.499Z]     |                                  ^
+[2026-12-06T08:34:44.499Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.499Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 
+[2026-12-06T08:34:44.499Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.499Z]    --> tmp/final-report/build_report.py:219:51
+[2026-12-06T08:34:44.499Z]     |
+[2026-12-06T08:34:44.499Z] 217 |             s=text(p).strip()
+[2026-12-06T08:34:44.499Z] 218 |             if s=='Assignment 04': replace_para_text(p,'IDEA GENERATOR WITH GO / NO-GO')
+[2026-12-06T08:34:44.499Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.500Z]     |                                                   ^
+[2026-12-06T08:34:44.500Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.500Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.500Z]     |
+[2026-12-06T08:34:44.500Z] 
+[2026-12-06T08:34:44.500Z] E501 Line too long (112 > 100)
+[2026-12-06T08:34:44.500Z]    --> tmp/final-report/build_report.py:219:101
+[2026-12-06T08:34:44.500Z]     |
+[2026-12-06T08:34:44.500Z] 217 |             s=text(p).strip()
+[2026-12-06T08:34:44.500Z] 218 |             if s=='Assignment 04': replace_para_text(p,'IDEA GENERATOR WITH GO / NO-GO')
+[2026-12-06T08:34:44.500Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.500Z]     |                                                                                                     ^^^^^^^^^^^^
+[2026-12-06T08:34:44.500Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.500Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.500Z]     |
+[2026-12-06T08:34:44.500Z] 
+[2026-12-06T08:34:44.500Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.500Z]    --> tmp/final-report/build_report.py:220:47
+[2026-12-06T08:34:44.500Z]     |
+[2026-12-06T08:34:44.500Z] 218 |             if s=='Assignment 04': replace_para_text(p,'IDEA GENERATOR WITH GO / NO-GO')
+[2026-12-06T08:34:44.500Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.500Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.500Z]     |                                               ^
+[2026-12-06T08:34:44.500Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.500Z] 222 |             elif s.startswith('Date:'): replace_para_text(p,'Date: 6 December 2026')
+[2026-12-06T08:34:44.500Z]     |
+[2026-12-06T08:34:44.500Z] 
+[2026-12-06T08:34:44.500Z] E501 Line too long (116 > 100)
+[2026-12-06T08:34:44.500Z]    --> tmp/final-report/build_report.py:220:101
+[2026-12-06T08:34:44.500Z]     |
+[2026-12-06T08:34:44.501Z] 218 |             if s=='Assignment 04': replace_para_text(p,'IDEA GENERATOR WITH GO / NO-GO')
+[2026-12-06T08:34:44.501Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.501Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.501Z]     |                                                                                                     ^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.501Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.501Z] 222 |             elif s.startswith('Date:'): replace_para_text(p,'Date: 6 December 2026')
+[2026-12-06T08:34:44.501Z]     |
+[2026-12-06T08:34:44.501Z] 
+[2026-12-06T08:34:44.501Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.501Z]    --> tmp/final-report/build_report.py:221:46
+[2026-12-06T08:34:44.501Z]     |
+[2026-12-06T08:34:44.501Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.501Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.501Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.501Z]     |                                              ^
+[2026-12-06T08:34:44.501Z] 222 |             elif s.startswith('Date:'): replace_para_text(p,'Date: 6 December 2026')
+[2026-12-06T08:34:44.501Z] 223 |         intro=None
+[2026-12-06T08:34:44.501Z]     |
+[2026-12-06T08:34:44.501Z] 
+[2026-12-06T08:34:44.501Z] E501 Line too long (105 > 100)
+[2026-12-06T08:34:44.501Z]    --> tmp/final-report/build_report.py:221:101
+[2026-12-06T08:34:44.501Z]     |
+[2026-12-06T08:34:44.501Z] 219 |             elif s=='SOFTWARE QUALITY ENGINEERING': replace_para_text(p,'SOFTWARE CONSTRUCTION AND DEVELOPMENT')
+[2026-12-06T08:34:44.501Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.501Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.501Z]     |                                                                                                     ^^^^^
+[2026-12-06T08:34:44.501Z] 222 |             elif s.startswith('Date:'): replace_para_text(p,'Date: 6 December 2026')
+[2026-12-06T08:34:44.501Z] 223 |         intro=None
+[2026-12-06T08:34:44.501Z]     |
+[2026-12-06T08:34:44.501Z] 
+[2026-12-06T08:34:44.501Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.501Z]    --> tmp/final-report/build_report.py:222:39
+[2026-12-06T08:34:44.501Z]     |
+[2026-12-06T08:34:44.501Z] 220 |             elif s.startswith('Submitted by:'): replace_para_text(p,'Team Members: Saim Hassan and Muhammad Hassan')
+[2026-12-06T08:34:44.501Z] 221 |             elif s.startswith('Roll number:'): replace_para_text(p,'Roll numbers: 24I-3159 and 24I-3161')
+[2026-12-06T08:34:44.501Z] 222 |             elif s.startswith('Date:'): replace_para_text(p,'Date: 6 December 2026')
+[2026-12-06T08:34:44.501Z]     |                                       ^
+[2026-12-06T08:34:44.502Z] 223 |         intro=None
+[2026-12-06T08:34:44.502Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] 
+[2026-12-06T08:34:44.502Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.502Z]    --> tmp/final-report/build_report.py:225:27
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] 223 |         intro=None
+[2026-12-06T08:34:44.502Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.502Z] 225 |             if child.tag=='{%s}p'%NS['w'] and text(child).strip()=='Introduction': intro=child; break
+[2026-12-06T08:34:44.502Z]     |                           ^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.502Z] 226 |         if intro is None: raise RuntimeError('Could not locate report body placeholder in supplied template')
+[2026-12-06T08:34:44.502Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.502Z] 
+[2026-12-06T08:34:44.502Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.502Z]    --> tmp/final-report/build_report.py:225:82
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] 223 |         intro=None
+[2026-12-06T08:34:44.502Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.502Z] 225 |             if child.tag=='{%s}p'%NS['w'] and text(child).strip()=='Introduction': intro=child; break
+[2026-12-06T08:34:44.502Z]     |                                                                                  ^
+[2026-12-06T08:34:44.502Z] 226 |         if intro is None: raise RuntimeError('Could not locate report body placeholder in supplied template')
+[2026-12-06T08:34:44.502Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] 
+[2026-12-06T08:34:44.502Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.502Z]    --> tmp/final-report/build_report.py:225:95
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] 223 |         intro=None
+[2026-12-06T08:34:44.502Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.502Z] 225 |             if child.tag=='{%s}p'%NS['w'] and text(child).strip()=='Introduction': intro=child; break
+[2026-12-06T08:34:44.502Z]     |                                                                                               ^
+[2026-12-06T08:34:44.502Z] 226 |         if intro is None: raise RuntimeError('Could not locate report body placeholder in supplied template')
+[2026-12-06T08:34:44.502Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.502Z]     |
+[2026-12-06T08:34:44.502Z] 
+[2026-12-06T08:34:44.502Z] E501 Line too long (101 > 100)
+[2026-12-06T08:34:44.503Z]    --> tmp/final-report/build_report.py:225:101
+[2026-12-06T08:34:44.503Z]     |
+[2026-12-06T08:34:44.503Z] 223 |         intro=None
+[2026-12-06T08:34:44.503Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.503Z] 225 |             if child.tag=='{%s}p'%NS['w'] and text(child).strip()=='Introduction': intro=child; break
+[2026-12-06T08:34:44.503Z]     |                                                                                                     ^
+[2026-12-06T08:34:44.503Z] 226 |         if intro is None: raise RuntimeError('Could not locate report body placeholder in supplied template')
+[2026-12-06T08:34:44.503Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.503Z]     |
+[2026-12-06T08:34:44.503Z] 
+[2026-12-06T08:34:44.503Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.503Z]    --> tmp/final-report/build_report.py:226:25
+[2026-12-06T08:34:44.503Z]     |
+[2026-12-06T08:34:44.503Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.503Z] 225 |             if child.tag=='{%s}p'%NS['w'] and text(child).strip()=='Introduction': intro=child; break
+[2026-12-06T08:34:44.503Z] 226 |         if intro is None: raise RuntimeError('Could not locate report body placeholder in supplied template')
+[2026-12-06T08:34:44.503Z]     |                         ^
+[2026-12-06T08:34:44.503Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.503Z] 228 |         for child in list(body)[idx:]:
+[2026-12-06T08:34:44.503Z]     |
+[2026-12-06T08:34:44.503Z] 
+[2026-12-06T08:34:44.503Z] E501 Line too long (109 > 100)
+[2026-12-06T08:34:44.503Z]    --> tmp/final-report/build_report.py:226:101
+[2026-12-06T08:34:44.504Z]     |
+[2026-12-06T08:34:44.504Z] 224 |         for child in list(body):
+[2026-12-06T08:34:44.504Z] 225 |             if child.tag=='{%s}p'%NS['w'] and text(child).strip()=='Introduction': intro=child; break
+[2026-12-06T08:34:44.504Z] 226 |         if intro is None: raise RuntimeError('Could not locate report body placeholder in supplied template')
+[2026-12-06T08:34:44.504Z]     |                                                                                                     ^^^^^^^^^
+[2026-12-06T08:34:44.504Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.504Z] 228 |         for child in list(body)[idx:]:
+[2026-12-06T08:34:44.504Z]     |
+[2026-12-06T08:34:44.504Z] 
+[2026-12-06T08:34:44.504Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.504Z]    --> tmp/final-report/build_report.py:229:27
+[2026-12-06T08:34:44.505Z]     |
+[2026-12-06T08:34:44.505Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.505Z] 228 |         for child in list(body)[idx:]:
+[2026-12-06T08:34:44.505Z] 229 |             if child.tag!='{%s}sectPr'%NS['w']: body.remove(child)
+[2026-12-06T08:34:44.505Z]     |                           ^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.506Z] 230 |         frag_doc=etree.fromstring(frag.read('word/document.xml'))
+[2026-12-06T08:34:44.506Z] 231 |         frag_body=frag_doc.find('w:body',NS)
+[2026-12-06T08:34:44.506Z]     |
+[2026-12-06T08:34:44.506Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.506Z] 
+[2026-12-06T08:34:44.507Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.507Z]    --> tmp/final-report/build_report.py:229:47
+[2026-12-06T08:34:44.507Z]     |
+[2026-12-06T08:34:44.507Z] 227 |         idx=list(body).index(intro)
+[2026-12-06T08:34:44.507Z] 228 |         for child in list(body)[idx:]:
+[2026-12-06T08:34:44.507Z] 229 |             if child.tag!='{%s}sectPr'%NS['w']: body.remove(child)
+[2026-12-06T08:34:44.507Z]     |                                               ^
+[2026-12-06T08:34:44.507Z] 230 |         frag_doc=etree.fromstring(frag.read('word/document.xml'))
+[2026-12-06T08:34:44.507Z] 231 |         frag_body=frag_doc.find('w:body',NS)
+[2026-12-06T08:34:44.507Z]     |
+[2026-12-06T08:34:44.507Z] 
+[2026-12-06T08:34:44.507Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.507Z]    --> tmp/final-report/build_report.py:232:78
+[2026-12-06T08:34:44.507Z]     |
+[2026-12-06T08:34:44.507Z] 230 |         frag_doc=etree.fromstring(frag.read('word/document.xml'))
+[2026-12-06T08:34:44.507Z] 231 |         frag_body=frag_doc.find('w:body',NS)
+[2026-12-06T08:34:44.507Z] 232 |         fragment_children=[deepcopy(ch) for ch in list(frag_body) if ch.tag!='{%s}sectPr'%NS['w']]
+[2026-12-06T08:34:44.508Z]     |                                                                              ^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.508Z] 233 |         # Preserve body section settings from the original assignment template.
+[2026-12-06T08:34:44.508Z] 234 |         sect=body.find('w:sectPr',NS)
+[2026-12-06T08:34:44.508Z]     |
+[2026-12-06T08:34:44.508Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.508Z] 
+[2026-12-06T08:34:44.508Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.508Z]    --> tmp/final-report/build_report.py:236:49
+[2026-12-06T08:34:44.508Z]     |
+[2026-12-06T08:34:44.508Z] 234 |         sect=body.find('w:sectPr',NS)
+[2026-12-06T08:34:44.508Z] 235 |         insertion=list(body).index(sect) if sect is not None else len(body)
+[2026-12-06T08:34:44.508Z] 236 |         for i,ch in enumerate(fragment_children): body.insert(insertion+i,ch)
+[2026-12-06T08:34:44.508Z]     |                                                 ^
+[2026-12-06T08:34:44.508Z] 237 |         # Merge only image relationships/media required by the report fragment.
+[2026-12-06T08:34:44.508Z] 238 |         rel_path='word/_rels/document.xml.rels'
+[2026-12-06T08:34:44.508Z]     |
+[2026-12-06T08:34:44.508Z] 
+[2026-12-06T08:34:44.508Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.508Z]    --> tmp/final-report/build_report.py:239:48
+[2026-12-06T08:34:44.508Z]     |
+[2026-12-06T08:34:44.508Z] 237 |         # Merge only image relationships/media required by the report fragment.
+[2026-12-06T08:34:44.508Z] 238 |         rel_path='word/_rels/document.xml.rels'
+[2026-12-06T08:34:44.509Z] 239 |         rels=etree.fromstring(source[rel_path]); frag_rels=etree.fromstring(frag.read(rel_path))
+[2026-12-06T08:34:44.509Z]     |                                                ^
+[2026-12-06T08:34:44.509Z] 240 |         used={rel.get('Id') for rel in rels}
+[2026-12-06T08:34:44.509Z] 241 |         nums=[int(m.group(1)) for rid in used if (m:=re.fullmatch(r'rId(\d+)',rid or ''))]
+[2026-12-06T08:34:44.509Z]     |
+[2026-12-06T08:34:44.509Z] 
+[2026-12-06T08:34:44.509Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.509Z]    --> tmp/final-report/build_report.py:242:32
+[2026-12-06T08:34:44.509Z]     |
+[2026-12-06T08:34:44.509Z] 240 |         used={rel.get('Id') for rel in rels}
+[2026-12-06T08:34:44.509Z] 241 |         nums=[int(m.group(1)) for rid in used if (m:=re.fullmatch(r'rId(\d+)',rid or ''))]
+[2026-12-06T08:34:44.509Z] 242 |         next_id=max(nums+[0])+1; id_map={}; new_media={}
+[2026-12-06T08:34:44.509Z]     |                                ^
+[2026-12-06T08:34:44.509Z] 243 |         for rel in frag_rels:
+[2026-12-06T08:34:44.509Z] 244 |             if rel.get('Type','').endswith('/image'):
+[2026-12-06T08:34:44.509Z]     |
+[2026-12-06T08:34:44.509Z] 
+[2026-12-06T08:34:44.510Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.510Z]    --> tmp/final-report/build_report.py:242:43
+[2026-12-06T08:34:44.510Z]     |
+[2026-12-06T08:34:44.510Z] 240 |         used={rel.get('Id') for rel in rels}
+[2026-12-06T08:34:44.510Z] 241 |         nums=[int(m.group(1)) for rid in used if (m:=re.fullmatch(r'rId(\d+)',rid or ''))]
+[2026-12-06T08:34:44.510Z] 242 |         next_id=max(nums+[0])+1; id_map={}; new_media={}
+[2026-12-06T08:34:44.510Z]     |                                           ^
+[2026-12-06T08:34:44.510Z] 243 |         for rel in frag_rels:
+[2026-12-06T08:34:44.510Z] 244 |             if rel.get('Type','').endswith('/image'):
+[2026-12-06T08:34:44.510Z]     |
+[2026-12-06T08:34:44.510Z] 
+[2026-12-06T08:34:44.510Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.510Z]    --> tmp/final-report/build_report.py:245:34
+[2026-12-06T08:34:44.510Z]     |
+[2026-12-06T08:34:44.510Z] 243 | …     for rel in frag_rels:
+[2026-12-06T08:34:44.510Z] 244 | …         if rel.get('Type','').endswith('/image'):
+[2026-12-06T08:34:44.510Z] 245 | …             old=rel.get('Id'); new=f'rId{next_id}'; next_id+=1; id_map[old]=new
+[2026-12-06T08:34:44.510Z]     |                                ^
+[2026-12-06T08:34:44.510Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.510Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.510Z]     |
+[2026-12-06T08:34:44.510Z] 
+[2026-12-06T08:34:44.510Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.510Z]    --> tmp/final-report/build_report.py:245:55
+[2026-12-06T08:34:44.510Z]     |
+[2026-12-06T08:34:44.510Z] 243 | …     for rel in frag_rels:
+[2026-12-06T08:34:44.510Z] 244 | …         if rel.get('Type','').endswith('/image'):
+[2026-12-06T08:34:44.510Z] 245 | …             old=rel.get('Id'); new=f'rId{next_id}'; next_id+=1; id_map[old]=new
+[2026-12-06T08:34:44.513Z]     |                                                     ^
+[2026-12-06T08:34:44.513Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.513Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.513Z]     |
+[2026-12-06T08:34:44.513Z] 
+[2026-12-06T08:34:44.513Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.513Z]    --> tmp/final-report/build_report.py:245:67
+[2026-12-06T08:34:44.513Z]     |
+[2026-12-06T08:34:44.513Z] 243 | …     for rel in frag_rels:
+[2026-12-06T08:34:44.513Z] 244 | …         if rel.get('Type','').endswith('/image'):
+[2026-12-06T08:34:44.513Z] 245 | …             old=rel.get('Id'); new=f'rId{next_id}'; next_id+=1; id_map[old]=new
+[2026-12-06T08:34:44.513Z]     |                                                                 ^
+[2026-12-06T08:34:44.513Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.513Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.513Z]     |
+[2026-12-06T08:34:44.513Z] 
+[2026-12-06T08:34:44.513Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.513Z]    --> tmp/final-report/build_report.py:246:41
+[2026-12-06T08:34:44.513Z]     |
+[2026-12-06T08:34:44.513Z] 244 | …     if rel.get('Type','').endswith('/image'):
+[2026-12-06T08:34:44.513Z] 245 | …         old=rel.get('Id'); new=f'rId{next_id}'; next_id+=1; id_map[old]=new
+[2026-12-06T08:34:44.513Z] 246 | …         target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.513Z]     |                                   ^
+[2026-12-06T08:34:44.513Z] 247 | …         ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+new_na…
+[2026-12-06T08:34:44.513Z] 248 | …         newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.513Z]     |
+[2026-12-06T08:34:44.513Z] 
+[2026-12-06T08:34:44.513Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.513Z]    --> tmp/final-report/build_report.py:247:58
+[2026-12-06T08:34:44.513Z]     |
+[2026-12-06T08:34:44.513Z] 245 | …             old=rel.get('Id'); new=f'rId{next_id}'; next_id+=1; id_map[old]=new
+[2026-12-06T08:34:44.513Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.513Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.513Z]     |                                                        ^
+[2026-12-06T08:34:44.514Z] 248 | …             newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.514Z] 249 | …     for el in fragment_children:
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 
+[2026-12-06T08:34:44.514Z] E501 Line too long (163 > 100)
+[2026-12-06T08:34:44.514Z]    --> tmp/final-report/build_report.py:247:101
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 245 | …; id_map[old]=new
+[2026-12-06T08:34:44.514Z] 246 | ….replace('../','')
+[2026-12-06T08:34:44.514Z] 247 | …e=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+new_name]=frag.read(old_media)
+[2026-12-06T08:34:44.514Z]     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.514Z] 248 | ….set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.514Z] 249 | …
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 
+[2026-12-06T08:34:44.514Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.514Z]    --> tmp/final-report/build_report.py:247:108
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 245 | …             old=rel.get('Id'); new=f'rId{next_id}'; next_id+=1; id_map[old]=new
+[2026-12-06T08:34:44.514Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.514Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.514Z]     |                                                                                                          ^
+[2026-12-06T08:34:44.514Z] 248 | …             newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.514Z] 249 | …     for el in fragment_children:
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 
+[2026-12-06T08:34:44.514Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.514Z]    --> tmp/final-report/build_report.py:248:37
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.514Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.514Z] 248 | …             newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.514Z]     |                                   ^
+[2026-12-06T08:34:44.514Z] 249 | …     for el in fragment_children:
+[2026-12-06T08:34:44.514Z] 250 | …         for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 
+[2026-12-06T08:34:44.514Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.514Z]    --> tmp/final-report/build_report.py:248:59
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.514Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.514Z] 248 | …             newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.514Z]     |                                                         ^
+[2026-12-06T08:34:44.514Z] 249 | …     for el in fragment_children:
+[2026-12-06T08:34:44.514Z] 250 | …         for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.514Z]     |
+[2026-12-06T08:34:44.514Z] 
+[2026-12-06T08:34:44.514Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.515Z]    --> tmp/final-report/build_report.py:248:99
+[2026-12-06T08:34:44.515Z]     |
+[2026-12-06T08:34:44.515Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.515Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.515Z] 248 | …             newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.517Z]     |                                                                                                 ^
+[2026-12-06T08:34:44.517Z] 249 | …     for el in fragment_children:
+[2026-12-06T08:34:44.517Z] 250 | …         for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.517Z]     |
+[2026-12-06T08:34:44.517Z] 
+[2026-12-06T08:34:44.517Z] E501 Line too long (119 > 100)
+[2026-12-06T08:34:44.517Z]    --> tmp/final-report/build_report.py:248:101
+[2026-12-06T08:34:44.517Z]     |
+[2026-12-06T08:34:44.518Z] 246 | …             target=rel.get('Target'); old_media='word/'+target.replace('../','')
+[2026-12-06T08:34:44.518Z] 247 | …             ext=Path(target).suffix.lower() or '.png'; new_name=f'report-image-{len(new_media)+1}{ext}'; new_media['word/media/'+ne…
+[2026-12-06T08:34:44.518Z] 248 | …             newrel=deepcopy(rel); newrel.set('Id',new); newrel.set('Target','media/'+new_name); rels.append(newrel)
+[2026-12-06T08:34:44.518Z]     |                                                                                                   ^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.518Z] 249 | …     for el in fragment_children:
+[2026-12-06T08:34:44.518Z] 250 | …         for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.518Z]     |
+[2026-12-06T08:34:44.518Z] 
+[2026-12-06T08:34:44.518Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.518Z]    --> tmp/final-report/build_report.py:251:30
+[2026-12-06T08:34:44.518Z]     |
+[2026-12-06T08:34:44.518Z] 249 |         for el in fragment_children:
+[2026-12-06T08:34:44.518Z] 250 |             for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.518Z] 251 |                 old=blip.get('{%s}embed'%NS['r'])
+[2026-12-06T08:34:44.518Z]     |                              ^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.518Z] 252 |                 if old in id_map: blip.set('{%s}embed'%NS['r'],id_map[old])
+[2026-12-06T08:34:44.518Z] 253 |         source['word/document.xml']=etree.tostring(doc,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.518Z]     |
+[2026-12-06T08:34:44.518Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.518Z] 
+[2026-12-06T08:34:44.518Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.518Z]    --> tmp/final-report/build_report.py:252:33
+[2026-12-06T08:34:44.518Z]     |
+[2026-12-06T08:34:44.518Z] 250 |             for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.518Z] 251 |                 old=blip.get('{%s}embed'%NS['r'])
+[2026-12-06T08:34:44.518Z] 252 |                 if old in id_map: blip.set('{%s}embed'%NS['r'],id_map[old])
+[2026-12-06T08:34:44.518Z]     |                                 ^
+[2026-12-06T08:34:44.518Z] 253 |         source['word/document.xml']=etree.tostring(doc,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.518Z] 254 |         source[rel_path]=etree.tostring(rels,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 
+[2026-12-06T08:34:44.519Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.519Z]    --> tmp/final-report/build_report.py:252:44
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 250 |             for blip in el.xpath('.//a:blip',namespaces=NS):
+[2026-12-06T08:34:44.519Z] 251 |                 old=blip.get('{%s}embed'%NS['r'])
+[2026-12-06T08:34:44.519Z] 252 |                 if old in id_map: blip.set('{%s}embed'%NS['r'],id_map[old])
+[2026-12-06T08:34:44.519Z]     |                                            ^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.519Z] 253 |         source['word/document.xml']=etree.tostring(doc,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z] 254 |         source[rel_path]=etree.tostring(rels,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.519Z] 
+[2026-12-06T08:34:44.519Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.519Z]    --> tmp/final-report/build_report.py:256:63
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 254 |         source[rel_path]=etree.tostring(rels,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z] 255 |         if new_media:
+[2026-12-06T08:34:44.519Z] 256 |             ct=etree.fromstring(source['[Content_Types].xml']); present={el.get('Extension') for el in ct.findall('ct:Default',NS)}
+[2026-12-06T08:34:44.519Z]     |                                                               ^
+[2026-12-06T08:34:44.519Z] 257 |             for ext in {Path(n).suffix.lstrip('.') for n in new_media}:
+[2026-12-06T08:34:44.519Z] 258 |                 if ext not in present:
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 
+[2026-12-06T08:34:44.519Z] E501 Line too long (131 > 100)
+[2026-12-06T08:34:44.519Z]    --> tmp/final-report/build_report.py:256:101
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 254 |         source[rel_path]=etree.tostring(rels,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z] 255 |         if new_media:
+[2026-12-06T08:34:44.519Z] 256 |             ct=etree.fromstring(source['[Content_Types].xml']); present={el.get('Extension') for el in ct.findall('ct:Default',NS)}
+[2026-12-06T08:34:44.519Z]     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.519Z] 257 |             for ext in {Path(n).suffix.lstrip('.') for n in new_media}:
+[2026-12-06T08:34:44.519Z] 258 |                 if ext not in present:
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 
+[2026-12-06T08:34:44.519Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.519Z]    --> tmp/final-report/build_report.py:259:43
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 257 | …     for ext in {Path(n).suffix.lstrip('.') for n in new_media}:
+[2026-12-06T08:34:44.519Z] 258 | …         if ext not in present:
+[2026-12-06T08:34:44.519Z] 259 | …             default=etree.Element('{%s}Default'%NS['ct']); default.set('Extension',ext); default.set('ContentType','image/png' if e…
+[2026-12-06T08:34:44.519Z]     |                                     ^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.519Z] 260 | …     source['[Content_Types].xml']=etree.tostring(ct,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z] 261 | …     source.update(new_media)
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.519Z] 
+[2026-12-06T08:34:44.519Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.519Z]    --> tmp/final-report/build_report.py:259:66
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 257 | …     for ext in {Path(n).suffix.lstrip('.') for n in new_media}:
+[2026-12-06T08:34:44.519Z] 258 | …         if ext not in present:
+[2026-12-06T08:34:44.519Z] 259 | …             default=etree.Element('{%s}Default'%NS['ct']); default.set('Extension',ext); default.set('ContentType','image/png' if e…
+[2026-12-06T08:34:44.519Z]     |                                                            ^
+[2026-12-06T08:34:44.519Z] 260 | …     source['[Content_Types].xml']=etree.tostring(ct,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.519Z] 261 | …     source.update(new_media)
+[2026-12-06T08:34:44.519Z]     |
+[2026-12-06T08:34:44.519Z] 
+[2026-12-06T08:34:44.520Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:259:96
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 257 | …     for ext in {Path(n).suffix.lstrip('.') for n in new_media}:
+[2026-12-06T08:34:44.520Z] 258 | …         if ext not in present:
+[2026-12-06T08:34:44.520Z] 259 | …             default=etree.Element('{%s}Default'%NS['ct']); default.set('Extension',ext); default.set('ContentType','image/png' if e…
+[2026-12-06T08:34:44.520Z]     |                                                                                          ^
+[2026-12-06T08:34:44.520Z] 260 | …     source['[Content_Types].xml']=etree.tostring(ct,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.520Z] 261 | …     source.update(new_media)
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] E501 Line too long (189 > 100)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:259:101
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 257 | …
+[2026-12-06T08:34:44.520Z] 258 | …
+[2026-12-06T08:34:44.520Z] 259 | …'Extension',ext); default.set('ContentType','image/png' if ext=='png' else 'image/jpeg'); ct.insert(0,default)
+[2026-12-06T08:34:44.520Z]     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.520Z] 260 | …e,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.520Z] 261 | …
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:259:168
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 257 | …
+[2026-12-06T08:34:44.520Z] 258 | …
+[2026-12-06T08:34:44.520Z] 259 | …lt.set('ContentType','image/png' if ext=='png' else 'image/jpeg'); ct.insert(0,default)
+[2026-12-06T08:34:44.520Z]     |                                                                   ^
+[2026-12-06T08:34:44.520Z] 260 | …dalone=True)
+[2026-12-06T08:34:44.520Z] 261 | …
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:265:23
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 263 |         settings=etree.fromstring(source[settings_path])
+[2026-12-06T08:34:44.520Z] 264 |         upd=settings.find('w:updateFields',NS)
+[2026-12-06T08:34:44.520Z] 265 |         if upd is None: upd=etree.SubElement(settings,'{%s}updateFields'%NS['w'])
+[2026-12-06T08:34:44.520Z]     |                       ^
+[2026-12-06T08:34:44.520Z] 266 |         upd.set('{%s}val'%NS['w'],'true')
+[2026-12-06T08:34:44.520Z] 267 |         source[settings_path]=etree.tostring(settings,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:265:55
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 263 |         settings=etree.fromstring(source[settings_path])
+[2026-12-06T08:34:44.520Z] 264 |         upd=settings.find('w:updateFields',NS)
+[2026-12-06T08:34:44.520Z] 265 |         if upd is None: upd=etree.SubElement(settings,'{%s}updateFields'%NS['w'])
+[2026-12-06T08:34:44.520Z]     |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.520Z] 266 |         upd.set('{%s}val'%NS['w'],'true')
+[2026-12-06T08:34:44.520Z] 267 |         source[settings_path]=etree.tostring(settings,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] UP031 Use format specifiers instead of percent format
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:266:17
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 264 |         upd=settings.find('w:updateFields',NS)
+[2026-12-06T08:34:44.520Z] 265 |         if upd is None: upd=etree.SubElement(settings,'{%s}updateFields'%NS['w'])
+[2026-12-06T08:34:44.520Z] 266 |         upd.set('{%s}val'%NS['w'],'true')
+[2026-12-06T08:34:44.520Z]     |                 ^^^^^^^^^^^^^^^^^
+[2026-12-06T08:34:44.520Z] 267 |         source[settings_path]=etree.tostring(settings,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.520Z] 268 |     with ZipFile(OUT,'w',ZIP_DEFLATED) as zout:
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] help: Replace with format specifiers
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:269:40
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 267 |         source[settings_path]=etree.tostring(settings,xml_declaration=True,encoding='UTF-8',standalone=True)
+[2026-12-06T08:34:44.520Z] 268 |     with ZipFile(OUT,'w',ZIP_DEFLATED) as zout:
+[2026-12-06T08:34:44.520Z] 269 |         for name,data in source.items(): zout.writestr(name,data)
+[2026-12-06T08:34:44.520Z]     |                                        ^
+[2026-12-06T08:34:44.520Z] 270 |
+[2026-12-06T08:34:44.520Z] 271 | if __name__=='__main__':
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] E701 Multiple statements on one line (colon)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:272:25
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 271 | if __name__=='__main__':
+[2026-12-06T08:34:44.520Z] 272 |     if not SRC.is_file(): raise FileNotFoundError(f'Supplied template not found: {SRC}')
+[2026-12-06T08:34:44.520Z]     |                         ^
+[2026-12-06T08:34:44.520Z] 273 |     configure_fragment(); merge_template()
+[2026-12-06T08:34:44.520Z] 274 |     print(f'Created {OUT}')
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] E702 Multiple statements on one line (semicolon)
+[2026-12-06T08:34:44.520Z]    --> tmp/final-report/build_report.py:273:25
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 271 | if __name__=='__main__':
+[2026-12-06T08:34:44.520Z] 272 |     if not SRC.is_file(): raise FileNotFoundError(f'Supplied template not found: {SRC}')
+[2026-12-06T08:34:44.520Z] 273 |     configure_fragment(); merge_template()
+[2026-12-06T08:34:44.520Z]     |                         ^
+[2026-12-06T08:34:44.520Z] 274 |     print(f'Created {OUT}')
+[2026-12-06T08:34:44.520Z]     |
+[2026-12-06T08:34:44.520Z] 
+[2026-12-06T08:34:44.520Z] Found 174 errors.
+[2026-12-06T08:34:44.520Z] [*] 4 fixable with the `--fix` option (13 hidden fixes can be enabled with the `--unsafe-fixes` option).
+Post stage
+[Pipeline] junit
+[2026-12-06T08:34:47.974Z] Recording test results
+[2026-12-06T08:34:48.840Z] [Checks API] No suitable checks publisher found.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (UI tests)
+Stage "UI tests" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Manifest validation)
+Stage "Manifest validation" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Compose build and smoke)
+Stage "Compose build and smoke" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Prepare release tags)
+Stage "Prepare release tags" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Tag and push release images)
+Stage "Tag and push release images" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy to Kubernetes)
+Stage "Deploy to Kubernetes" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Kubernetes smoke test)
+Stage "Kubernetes smoke test" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Nightly verdict evaluation)
+Stage "Nightly verdict evaluation" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Intentional failure demonstration)
+Stage "Intentional failure demonstration" skipped due to earlier failure(s)
+[Pipeline] getContext
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] echo
+[2026-12-06T08:34:53.078Z] Jenkins pipeline failed; see stage and archived logs
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // ws
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+ERROR: script returned exit code 1
+Finished: FAILURE
