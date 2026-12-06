@@ -1,0 +1,15 @@
+{
+  "checked_on": "2026-12-06",
+  "method": "Copied existing SQLite store to a temporary database, reloaded the canonical snapshot through jobs.ingestion.src.run --from-snapshot, and checked for duplicates.",
+  "before_cards": 1649,
+  "ingestion_added": 0,
+  "duplicates_dropped": 1649,
+  "after_cards": 1649,
+  "sources": {
+    "github": 550,
+    "hackernews": 549,
+    "yc": 550
+  },
+  "snapshot_rows": 1649,
+  "passed": true
+}

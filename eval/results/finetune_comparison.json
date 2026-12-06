@@ -1,42 +1,2066 @@
 {
+  "benchmark_kind": "measured_inference",
   "eval_examples": 78,
+  "human_checked": true,
   "comparison": [
     {
-      "model_name": "base-qwen-1.5b",
-      "mae": 0.977,
-      "within_1_point": 0.577,
-      "valid_json_rate": 0.846,
-      "real_evidence_rate": 0.692,
-      "avg_latency_ms": 410.0,
-      "cost_per_score_usd": 0.0
+      "model_name": "base",
+      "examples": 78,
+      "mae_valid": 2.6591,
+      "within_1_point": 0.0897,
+      "valid_json_rate": 0.8462,
+      "real_evidence_rate": 0.7564,
+      "avg_latency_ms": 16617.02,
+      "avg_cost_per_score_usd": 0.0
     },
     {
-      "model_name": "finetuned-qlora-1.5b",
-      "mae": 0.257,
-      "within_1_point": 0.962,
-      "valid_json_rate": 0.974,
-      "real_evidence_rate": 0.974,
-      "avg_latency_ms": 430.0,
-      "cost_per_score_usd": 0.0
-    },
-    {
-      "model_name": "hosted-gemini-flash",
-      "mae": 0.096,
-      "within_1_point": 1.0,
+      "model_name": "finetuned",
+      "examples": 78,
+      "mae_valid": 2.5192,
+      "within_1_point": 0.1282,
       "valid_json_rate": 1.0,
       "real_evidence_rate": 1.0,
-      "avg_latency_ms": 1250.0,
-      "cost_per_score_usd": 0.0004
+      "avg_latency_ms": 15288.3,
+      "avg_cost_per_score_usd": 0.0
+    },
+    {
+      "model_name": "hosted",
+      "examples": 78,
+      "mae_valid": 1.0,
+      "within_1_point": 0.2179,
+      "valid_json_rate": 0.3333,
+      "real_evidence_rate": 0.2308,
+      "avg_latency_ms": 4356.9,
+      "avg_cost_per_score_usd": 0.00034044
     }
   ],
   "failure_case": {
-    "idea_id": "ft_card_c51b126217f4",
-    "dimension": "risk",
-    "human_score": 2.0,
-    "base_score": 3.5,
-    "finetuned_score": 4.0,
-    "hosted_score": 2.0,
-    "prompt_excerpt": "IDEA: Galaxy-Dawn/claude-scholar \u2014 Semi-automated research assistant for academic research and software development. Supports Claude Code, Codex CLI, Kimi Code CLI, and OpenCode ac",
-    "why_finetuning_did_not_help": "The 1.5B QLoRA model latched onto 'official API' phrasing in the snippet and missed implicit HIPAA/regulated-domain compliance risk that the larger hosted model correctly caught."
+    "label_id": "card_004d2fc2c680:feasibility",
+    "human_score": 4.5,
+    "base": {
+      "label_id": "card_004d2fc2c680:feasibility",
+      "human_score": 4.5,
+      "predicted_score": 5.0,
+      "absolute_error": 0.5,
+      "valid_json": true,
+      "grounded_evidence": true
+    },
+    "finetuned": {
+      "label_id": "card_004d2fc2c680:feasibility",
+      "human_score": 4.5,
+      "predicted_score": 0.0,
+      "absolute_error": 4.5,
+      "valid_json": true,
+      "grounded_evidence": true
+    },
+    "finding": "Observed fine-tuned output was invalid or had greater absolute score error than the base model on this reviewed example."
+  },
+  "per_model_cases": {
+    "base": [
+      {
+        "label_id": "card_00020fa522ab:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:risk",
+        "human_score": 4.0,
+        "predicted_score": 0.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:learning",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "ReadTimeout: timed out",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_004d2fc2c680:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 5.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_004d2fc2c680:competition",
+        "human_score": 2.0,
+        "predicted_score": 5.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 5.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 5.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:risk",
+        "human_score": 5.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 5,\n  \"confidence\": 0.95,\n  \"evidence_ids\": [\"card_004d2fc2c680#c0\"],\n  \"reason\": \"The game is entirely written in JavaScript, uses no external assets, and generates all sprites and sounds with code, which is a minimalist approach. This aligns with the goal of the project to learn JavaScript and make more minimalist games.\"\n}\n```"
+      },
+      {
+        "label_id": "card_004d2fc2c680:learning",
+        "human_score": 3.0,
+        "predicted_score": 5.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.2,\n  \"evidence_ids\": [],\n  \"reason\": \"No evidence of demand or pain found.\"\n}\n```"
+      },
+      {
+        "label_id": "card_0064f2327f6a:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:feasibility",
+        "human_score": 3.0,
+        "predicted_score": 5.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:risk",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.95,\n  \"evidence_ids\": [\"card_0064f2327f6a#c0\"],\n  \"reason\": \"Clear terms-of-service and legal blocker.\"\n}\n```"
+      },
+      {
+        "label_id": "card_0064f2327f6a:learning",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_0025aa8cfe70:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 5.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:learning",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:competition",
+        "human_score": 2.5,
+        "predicted_score": 5.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:differentiation",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:learning",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": 5.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_00af8a80edc8#c0\"],\n  \"reason\": \"Platform native default leaves no room for a standalone entrant.\"\n}\n```"
+      },
+      {
+        "label_id": "card_00af8a80edc8:differentiation",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_00af8a80edc8#c0\"],\n  \"reason\": \"Identical core features for the same user.\"\n}\n```"
+      },
+      {
+        "label_id": "card_00af8a80edc8:feasibility",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 5.0,\n  \"confidence\": 0.9,\n  \"evidence_ids\": [\"card_00af8a80edc8#c0\"],\n  \"reason\": \"The evidence provided aligns with the student's core thesis and the development of three products in five years. The mobile gameplay recording SDK, live streaming community, and mobile social app focused on editing and sharing screenshots and screen recordings are all relevant to the student's experience and expertise.\"\n}\n```"
+      },
+      {
+        "label_id": "card_00af8a80edc8:risk",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.95,\n  \"evidence_ids\": [\"card_00af8a80edc8#c0\"],\n  \"reason\": \"Clear terms-of-service and legal blocker.\"\n}\n```"
+      },
+      {
+        "label_id": "card_00af8a80edc8:learning",
+        "human_score": 3.5,
+        "predicted_score": 5.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 5.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:differentiation",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:feasibility",
+        "human_score": 3.0,
+        "predicted_score": 5.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:risk",
+        "human_score": 4.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\"score\": 5.0, \"confidence\": 0.95, \"evidence_ids\": [\"card_006de9e09e40#c0\"], \"reason\": \"Zero PII and official public APIs.\"}\n```"
+      },
+      {
+        "label_id": "card_006de9e09e40:learning",
+        "human_score": 4.0,
+        "predicted_score": 5.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 5.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:differentiation",
+        "human_score": 4.0,
+        "predicted_score": 0.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:feasibility",
+        "human_score": 1.5,
+        "predicted_score": 5.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:learning",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_010f9567a7a1:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:feasibility",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:risk",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.95,\n  \"evidence_ids\": [\"card_010f9567a7a1#c0\"],\n  \"reason\": \"Clear terms-of-service and legal blocker.\"\n}\n```"
+      },
+      {
+        "label_id": "card_010f9567a7a1:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_00bb1a7577cd:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:risk",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_0152efb0b0dc:competition",
+        "human_score": 2.5,
+        "predicted_score": 5.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:feasibility",
+        "human_score": 4.0,
+        "predicted_score": 5.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:risk",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.95,\n  \"evidence_ids\": [\"card_0152efb0b0dc#c0\"],\n  \"reason\": \"Clear terms-of-service and legal blocker.\"\n}\n```"
+      },
+      {
+        "label_id": "card_0152efb0b0dc:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_015e74fda0a0:competition",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:differentiation",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:feasibility",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:risk",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+        "raw_output": "```json\n{\n  \"score\": 0.0,\n  \"confidence\": 0.95,\n  \"evidence_ids\": [\"card_015e74fda0a0#c0\"],\n  \"reason\": \"Clear terms-of-service and legal blocker.\"\n}\n```"
+      },
+      {
+        "label_id": "card_015e74fda0a0:learning",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_01e69bb5890d:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      }
+    ],
+    "finetuned": [
+      {
+        "label_id": "card_00020fa522ab:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:risk",
+        "human_score": 4.0,
+        "predicted_score": 0.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:competition",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:risk",
+        "human_score": 5.0,
+        "predicted_score": 0.0,
+        "absolute_error": 5.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:learning",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:feasibility",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:risk",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:learning",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:risk",
+        "human_score": 4.5,
+        "predicted_score": 2.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:learning",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:competition",
+        "human_score": 2.5,
+        "predicted_score": 5.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:differentiation",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00cf2b62cff4:learning",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": 1.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:competition",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 1.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:feasibility",
+        "human_score": 1.5,
+        "predicted_score": 1.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:risk",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:learning",
+        "human_score": 3.5,
+        "predicted_score": 1.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:differentiation",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:feasibility",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:learning",
+        "human_score": 4.0,
+        "predicted_score": 0.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:differentiation",
+        "human_score": 4.0,
+        "predicted_score": 0.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:feasibility",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:risk",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00e27ca47291:learning",
+        "human_score": 4.5,
+        "predicted_score": 0.0,
+        "absolute_error": 4.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:competition",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:feasibility",
+        "human_score": 1.5,
+        "predicted_score": 1.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:risk",
+        "human_score": 1.0,
+        "predicted_score": 1.0,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 1.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:competition",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 1.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:risk",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00bb1a7577cd:learning",
+        "human_score": 3.5,
+        "predicted_score": 1.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:feasibility",
+        "human_score": 4.0,
+        "predicted_score": 0.0,
+        "absolute_error": 4.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:risk",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0152efb0b0dc:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:competition",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:differentiation",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:feasibility",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:risk",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_015e74fda0a0:learning",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 0.0,
+        "absolute_error": 3.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:risk",
+        "human_score": 4.5,
+        "predicted_score": 2.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_01e69bb5890d:learning",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      }
+    ],
+    "hosted": [
+      {
+        "label_id": "card_00020fa522ab:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_00020fa522ab:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_00020fa522ab:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 3.0,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:feasibility",
+        "human_score": 3.5,
+        "predicted_score": 0.0,
+        "absolute_error": 3.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_00020fa522ab:risk",
+        "human_score": 4.0,
+        "predicted_score": 5.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00020fa522ab:learning",
+        "human_score": 3.5,
+        "predicted_score": 4.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": 0.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_004d2fc2c680:competition",
+        "human_score": 2.0,
+        "predicted_score": 0.0,
+        "absolute_error": 2.0,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_004d2fc2c680:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 1.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 5.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:risk",
+        "human_score": 5.0,
+        "predicted_score": 5.0,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_004d2fc2c680:learning",
+        "human_score": 3.0,
+        "predicted_score": 3.0,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": 1.0,
+        "absolute_error": 1.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_0064f2327f6a:differentiation",
+        "human_score": 3.0,
+        "predicted_score": 3.0,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:feasibility",
+        "human_score": 3.0,
+        "predicted_score": 4.5,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0064f2327f6a:risk",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0064f2327f6a:learning",
+        "human_score": 3.0,
+        "predicted_score": 3.0,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": 1.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0025aa8cfe70:differentiation",
+        "human_score": 2.5,
+        "predicted_score": 3.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:feasibility",
+        "human_score": 4.5,
+        "predicted_score": 5.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:risk",
+        "human_score": 4.5,
+        "predicted_score": 5.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_0025aa8cfe70:learning",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00cf2b62cff4:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00cf2b62cff4:competition",
+        "human_score": 2.5,
+        "predicted_score": 0.0,
+        "absolute_error": 2.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_00cf2b62cff4:differentiation",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00cf2b62cff4:feasibility",
+        "human_score": 4.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00cf2b62cff4:risk",
+        "human_score": 4.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00cf2b62cff4:learning",
+        "human_score": 1.5,
+        "predicted_score": 1.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_00af8a80edc8:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00af8a80edc8:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00af8a80edc8:differentiation",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00af8a80edc8:feasibility",
+        "human_score": 1.5,
+        "predicted_score": 0.0,
+        "absolute_error": 1.5,
+        "valid_json": true,
+        "grounded_evidence": false
+      },
+      {
+        "label_id": "card_00af8a80edc8:risk",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00af8a80edc8:learning",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_006de9e09e40:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_006de9e09e40:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_006de9e09e40:differentiation",
+        "human_score": 3.5,
+        "predicted_score": 3.5,
+        "absolute_error": 0.0,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_006de9e09e40:feasibility",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_006de9e09e40:risk",
+        "human_score": 4.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_006de9e09e40:learning",
+        "human_score": 4.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00e27ca47291:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00e27ca47291:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00e27ca47291:differentiation",
+        "human_score": 4.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00e27ca47291:feasibility",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00e27ca47291:risk",
+        "human_score": 4.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00e27ca47291:learning",
+        "human_score": 4.5,
+        "predicted_score": 5.0,
+        "absolute_error": 0.5,
+        "valid_json": true,
+        "grounded_evidence": true
+      },
+      {
+        "label_id": "card_010f9567a7a1:demand_pain",
+        "human_score": 2.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_010f9567a7a1:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_010f9567a7a1:differentiation",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_010f9567a7a1:feasibility",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_010f9567a7a1:risk",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_010f9567a7a1:learning",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00bb1a7577cd:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00bb1a7577cd:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00bb1a7577cd:differentiation",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00bb1a7577cd:feasibility",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00bb1a7577cd:risk",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_00bb1a7577cd:learning",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0152efb0b0dc:demand_pain",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0152efb0b0dc:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0152efb0b0dc:differentiation",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0152efb0b0dc:feasibility",
+        "human_score": 4.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0152efb0b0dc:risk",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_0152efb0b0dc:learning",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_015e74fda0a0:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_015e74fda0a0:competition",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_015e74fda0a0:differentiation",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_015e74fda0a0:feasibility",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_015e74fda0a0:risk",
+        "human_score": 1.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_015e74fda0a0:learning",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_01e69bb5890d:demand_pain",
+        "human_score": 1.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_01e69bb5890d:competition",
+        "human_score": 2.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_01e69bb5890d:differentiation",
+        "human_score": 3.0,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_01e69bb5890d:feasibility",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_01e69bb5890d:risk",
+        "human_score": 4.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      },
+      {
+        "label_id": "card_01e69bb5890d:learning",
+        "human_score": 3.5,
+        "predicted_score": null,
+        "absolute_error": null,
+        "valid_json": false,
+        "grounded_evidence": false,
+        "error": "HTTPStatusError: Client error '429 Too Many Requests' for url 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "raw_output": null
+      }
+    ]
   }
 }
