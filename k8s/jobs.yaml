@@ -130,6 +130,9 @@ spec:
           volumeMounts:
             - name: evaluation-data
               mountPath: /app/data/evaluation
+            - name: evaluation-data
+              mountPath: /app/jobs/finetune/data
+              subPath: finetune
             - name: traces
               mountPath: /app/data/traces
               readOnly: true

@@ -5,6 +5,10 @@ metadata:
   namespace: idea-validator
 spec:
   restartPolicy: Never
+  # The AgenticOps trace PVC uses local-path storage on the k3d agent node.
+  # Bind the evaluation PVC there too so the evaluation Job can mount both.
+  nodeSelector:
+    kubernetes.io/hostname: k3d-idea-validator-agent-0
   securityContext:
     runAsNonRoot: true
     runAsUser: 10001

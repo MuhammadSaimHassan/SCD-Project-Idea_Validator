@@ -1,0 +1,33 @@
+{
+  "measured_on": "2026-12-06",
+  "corpus": "data\\snapshot\\cards.jsonl",
+  "corpus_sha256": "77ca7bb3ae5549feb532441c485a867a41e38f2403bd13688df5ae9a97f56bed",
+  "cards": 1649,
+  "chunks": 3540,
+  "counts_by_source": {
+    "github": 550,
+    "hackernews": 549,
+    "yc": 550
+  },
+  "query_count": 22,
+  "metrics": {
+    "vector": {
+      "recall_at_5": 1.0,
+      "mrr_at_5": 0.9545,
+      "avg_latency_ms": 352.91,
+      "queries": 22.0
+    },
+    "keyword": {
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "avg_latency_ms": 337.41,
+      "queries": 22.0
+    },
+    "hybrid": {
+      "recall_at_5": 1.0,
+      "mrr_at_5": 1.0,
+      "avg_latency_ms": 316.58,
+      "queries": 22.0
+    }
+  }
+}
