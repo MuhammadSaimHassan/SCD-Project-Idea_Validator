@@ -139,6 +139,7 @@ jobs:
           - name: qdrant
             image: qdrant/qdrant:v1.20.3
     steps:
+      - uses: actions/checkout@v4
       - name: Scan runtime image with Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release
         with:
