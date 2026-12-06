@@ -1,0 +1,5 @@
+{
+  "invalid_json": "NOT VALID JSON {{",
+  "valid_retry_template": "{\"score\": 4.0, \"confidence\": 0.85, \"evidence_ids\": [\"__EVIDENCE_ID__\"], \"reason\": \"Recorded response recovered after JSON retry.\"}",
+  "hallucinated_evidence": "{\"score\": 5.0, \"confidence\": 0.9, \"evidence_ids\": [\"card_fake#c99\"], \"reason\": \"Recorded response with an unknown evidence ID.\"}"
+}
